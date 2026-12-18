@@ -1,0 +1,10 @@
+.vs/
+.claude/
+.remember/
+.superpowers/
+.vs/
+bin/
+docs/superpowers/
+logs/
+obj/
+*.user

@@ -1,0 +1,20 @@
+namespace RS.IntegratedResumeEnvironment.Domain.Terminal;
+
+/// <summary>
+/// The scripted commands of one application.
+/// </summary>
+/// <param name="Application">Folder name of the application.</param>
+/// <param name="Name">Display name of the application.</param>
+/// <param name="Commands">The scripted commands.</param>
+public sealed record ApplicationScript(string Application, string Name, IReadOnlyList<CommandScript> Commands)
+{
+    /// <summary>
+    /// Finds a command by the exact text typed.
+    /// </summary>
+    /// <param name="input">The typed text.</param>
+    /// <returns>The command, or <see langword="null"/>.</returns>
+    public CommandScript? Find(string input)
+    {
+        return Commands.FirstOrDefault(command => string.Equals(command.Input, input, StringComparison.Ordinal));
+    }
+}

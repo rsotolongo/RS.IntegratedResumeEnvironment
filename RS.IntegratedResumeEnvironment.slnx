@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RS.IntegratedResumeEnvironment.Domain/RS.IntegratedResumeEnvironment.Domain.csproj" />
+    <Project Path="src/RS.IntegratedResumeEnvironment.Infrastructure/RS.IntegratedResumeEnvironment.Infrastructure.csproj" />
+    <Project Path="src/RS.IntegratedResumeEnvironment.Application/RS.IntegratedResumeEnvironment.Application.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RS.IntegratedResumeEnvironment.Domain.Tests/RS.IntegratedResumeEnvironment.Domain.Tests.csproj" />
+    <Project Path="tests/RS.IntegratedResumeEnvironment.Infrastructure.Tests/RS.IntegratedResumeEnvironment.Infrastructure.Tests.csproj" />
+    <Project Path="tests/RS.IntegratedResumeEnvironment.Application.Tests/RS.IntegratedResumeEnvironment.Application.Tests.csproj" />
+    <Project Path="tests/RS.IntegratedResumeEnvironment.ArchitectureTests/RS.IntegratedResumeEnvironment.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>

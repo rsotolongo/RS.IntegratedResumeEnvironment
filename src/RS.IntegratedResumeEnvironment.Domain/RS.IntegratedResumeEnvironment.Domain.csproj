@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Domain.Tests" />
+  </ItemGroup>
+</Project>
