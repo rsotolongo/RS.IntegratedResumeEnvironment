@@ -1,21 +1,22 @@
 using RS.IntegratedResumeEnvironment.Application.Ui.Styling;
-using Terminal.Gui.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 
 namespace RS.IntegratedResumeEnvironment.Application.Ui.Views;
 
-internal sealed class TerminalPanel : FrameView
+internal sealed class TerminalPanel : BorlandFrame
 {
     private readonly List<string> _history = [];
     private int _historyIndex;
 
     public TerminalPanel()
+        : base(BorlandSchemes.Frame, BorlandSchemes.Console)
     {
-        Title = "Terminal";
-        BorderStyle = LineStyle.Double;
-        Add(Output, Prompt, Input);
+        SetCaption("Terminal");
+        Body.Add(Output, Prompt, Input);
+        AttachScroll(Output);
+        FocusTarget = Input;
         Input.KeyDown += OnInputKeyDown;
     }
 

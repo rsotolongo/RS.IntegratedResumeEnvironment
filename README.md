@@ -14,11 +14,15 @@ Use a terminal of at least 80x24 with a colour palette; a smaller one shows a wa
 
 | Key        | Action                                                    |
 | ---------- | --------------------------------------------------------- |
-| `F2`       | Open Folder: pick an application                          |
-| `F3`       | Run: types the application's default command              |
+| `F3`       | Open Folder: pick an application                          |
+| `Ctrl+F9`  | Run: types the application's default command              |
 | `F4`       | Focus the terminal input                                  |
+| `F10`      | Open the menu bar                                         |
+| `Tab` / `F6` | Move between Explorer, Editor and Terminal (`Shift` reverses); in dialogs, between the content and the buttons |
+| `Left/Right` | Scroll sideways in the editor, terminal or dialogs      |
 | `F1`       | About                                                     |
 | `Alt+X`    | Exit                                                      |
+| Mouse drag | Select text in the editor, terminal or dialogs; `Ctrl+C` copies it, `Ctrl+A` selects all |
 | `Up/Down`  | Terminal command history; scroll in the editor or dialogs |
 | `Tab`      | Complete a terminal command                               |
 

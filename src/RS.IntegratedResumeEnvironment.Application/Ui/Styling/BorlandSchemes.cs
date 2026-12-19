@@ -10,58 +10,104 @@ internal static class BorlandSchemes
     public const string Console = "BorlandConsole";
     public const string LightDesktop = "BorlandLightDesktop";
     public const string LightChrome = "BorlandLightChrome";
+    public const string Frame = "BorlandFrame";
+    public const string LightFrame = "BorlandLightFrame";
+    public const string Input = "BorlandInput";
+    public const string List = "BorlandList";
+    public const string Button = "BorlandButton";
+    public const string DialogFrame = "BorlandDialogFrame";
 
     public static void Register()
     {
-        SchemeManager.AddScheme(Desktop, Window(ColorName16.BrightYellow, ColorName16.Blue, ColorName16.White));
-        SchemeManager.AddScheme(Chrome, Chrome16(ColorName16.Black, ColorName16.Gray));
-        SchemeManager.AddScheme(Console, Window(ColorName16.Gray, ColorName16.Black, ColorName16.White));
-        SchemeManager.AddScheme(LightDesktop, Window(ColorName16.Black, ColorName16.White, ColorName16.Blue));
-        SchemeManager.AddScheme(LightChrome, Chrome16(ColorName16.Black, ColorName16.Gray));
+        SchemeManager.AddScheme(Desktop, Window(Vga.BrightYellow, Vga.Blue, Vga.White));
+        SchemeManager.AddScheme(Chrome, Chrome16(Vga.Black, Vga.Gray));
+        SchemeManager.AddScheme(Console, Window(Vga.Gray, Vga.Blue, Vga.White));
+        SchemeManager.AddScheme(LightDesktop, Window(Vga.Black, Vga.White, Vga.Blue));
+        SchemeManager.AddScheme(LightChrome, Chrome16(Vga.Black, Vga.Gray));
+        SchemeManager.AddScheme(Frame, Window(Vga.White, Vga.Blue, Vga.BrightYellow));
+        SchemeManager.AddScheme(LightFrame, Window(Vga.Blue, Vga.White, Vga.Blue));
+        SchemeManager.AddScheme(Input, Window(Vga.White, Vga.Blue, Vga.BrightYellow));
+        SchemeManager.AddScheme(List, ListScheme());
+        SchemeManager.AddScheme(Button, ButtonScheme());
+        SchemeManager.AddScheme(DialogFrame, Window(Vga.White, Vga.Gray, Vga.White));
     }
 
-    private static Terminal.Gui.Drawing.Attribute A(ColorName16 foreground, ColorName16 background)
+    private static Terminal.Gui.Drawing.Attribute A(Color foreground, Color background)
     {
         return new Terminal.Gui.Drawing.Attribute(in foreground, in background);
     }
 
-    private static Scheme Window(ColorName16 text, ColorName16 background, ColorName16 accent)
+    private static Scheme Window(Color text, Color background, Color accent)
     {
         return new Scheme
         {
             Normal = A(text, background),
             HotNormal = A(accent, background),
-            Focus = A(ColorName16.Black, ColorName16.Cyan),
-            HotFocus = A(ColorName16.Red, ColorName16.Cyan),
-            Active = A(ColorName16.Black, ColorName16.Cyan),
-            HotActive = A(ColorName16.Red, ColorName16.Cyan),
-            Highlight = A(ColorName16.Black, ColorName16.Cyan),
+            Focus = A(Vga.Black, Vga.Cyan),
+            HotFocus = A(Vga.Red, Vga.Cyan),
+            Active = A(Vga.Black, Vga.Cyan),
+            HotActive = A(Vga.Red, Vga.Cyan),
+            Highlight = A(Vga.Black, Vga.Cyan),
             Editable = A(text, background),
             ReadOnly = A(text, background),
-            Disabled = A(ColorName16.DarkGray, background),
+            Disabled = A(Vga.DarkGray, background),
             Code = A(text, background),
-            CodeComment = A(ColorName16.Gray, background),
+            CodeComment = A(Vga.Gray, background),
             CodeKeyword = A(accent, background),
-            CodeString = A(ColorName16.BrightCyan, background),
-            CodeNumber = A(ColorName16.BrightMagenta, background),
-            CodeType = A(ColorName16.BrightGreen, background),
+            CodeString = A(text, background),
+            CodeNumber = A(text, background),
+            CodeType = A(text, background),
         };
     }
 
-    private static Scheme Chrome16(ColorName16 text, ColorName16 background)
+    private static Scheme ButtonScheme()
+    {
+        return new Scheme
+        {
+            Normal = A(Vga.Black, Vga.Green),
+            HotNormal = A(Vga.BrightYellow, Vga.Green),
+            Focus = A(Vga.White, Vga.Green),
+            HotFocus = A(Vga.BrightYellow, Vga.Green),
+            Active = A(Vga.White, Vga.Green),
+            HotActive = A(Vga.BrightYellow, Vga.Green),
+            Highlight = A(Vga.White, Vga.Green),
+            Editable = A(Vga.Black, Vga.Green),
+            ReadOnly = A(Vga.Black, Vga.Green),
+            Disabled = A(Vga.DarkGray, Vga.Green),
+        };
+    }
+
+    private static Scheme ListScheme()
+    {
+        return new Scheme
+        {
+            Normal = A(Vga.Black, Vga.Cyan),
+            HotNormal = A(Vga.Red, Vga.Cyan),
+            Focus = A(Vga.Black, Vga.Green),
+            HotFocus = A(Vga.Red, Vga.Green),
+            Active = A(Vga.Black, Vga.Green),
+            HotActive = A(Vga.Red, Vga.Green),
+            Highlight = A(Vga.Black, Vga.Green),
+            Editable = A(Vga.Black, Vga.Cyan),
+            ReadOnly = A(Vga.Black, Vga.Cyan),
+            Disabled = A(Vga.DarkGray, Vga.Cyan),
+        };
+    }
+
+    private static Scheme Chrome16(Color text, Color background)
     {
         return new Scheme
         {
             Normal = A(text, background),
-            HotNormal = A(ColorName16.Red, background),
-            Focus = A(ColorName16.Black, ColorName16.Green),
-            HotFocus = A(ColorName16.Red, ColorName16.Green),
-            Active = A(ColorName16.Black, ColorName16.Green),
-            HotActive = A(ColorName16.Red, ColorName16.Green),
-            Highlight = A(ColorName16.Black, ColorName16.Green),
-            Editable = A(text, ColorName16.Cyan),
+            HotNormal = A(Vga.Red, background),
+            Focus = A(Vga.Black, Vga.Green),
+            HotFocus = A(Vga.Red, Vga.Green),
+            Active = A(Vga.Black, Vga.Green),
+            HotActive = A(Vga.Red, Vga.Green),
+            Highlight = A(Vga.Black, Vga.Green),
+            Editable = A(text, Vga.Cyan),
             ReadOnly = A(text, background),
-            Disabled = A(ColorName16.DarkGray, background),
+            Disabled = A(Vga.DarkGray, background),
         };
     }
 }

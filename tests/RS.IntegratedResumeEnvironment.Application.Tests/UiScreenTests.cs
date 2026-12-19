@@ -46,7 +46,7 @@ public sealed class UiScreenTests
 
         string text = string.Join('\n', BusinessCardScreen.Render(card).Select(static line => string.Concat(line.Spans.Select(static span => span.Text))));
 
-        text.Should().Contain("Ada Lovelace").And.Contain("ada@example.test").And.Contain("Phone    -");
+        text.Should().Contain("Ada Lovelace").And.Contain("ada@example.test").And.Contain("Phone     ⇒ \"-\"");
     }
 
     /// <summary>

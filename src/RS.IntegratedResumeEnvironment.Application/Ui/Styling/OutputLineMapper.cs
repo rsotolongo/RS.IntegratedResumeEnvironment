@@ -37,13 +37,13 @@ internal static class OutputLineMapper
         return span.Dim ? SpanStyle.Dim : SpanStyle.Normal;
     }
 
-    private static ColorName16? BackgroundOf(string? background)
+    private static Color? BackgroundOf(string? background)
     {
         return background switch
         {
-            "cyan" => ColorName16.Cyan,
-            "green" => ColorName16.Green,
-            "blue" => ColorName16.Blue,
+            "cyan" => Vga.Cyan,
+            "green" => Vga.Green,
+            "blue" => Vga.Blue,
             _ => null,
         };
     }

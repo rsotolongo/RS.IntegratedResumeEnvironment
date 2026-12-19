@@ -17,7 +17,7 @@ internal static class SpanPalette
         }
 
         Color foreground = styled.Foreground;
-        Color backdrop = new(in background);
+        Color backdrop = background;
         return new Terminal.Gui.Drawing.Attribute(in foreground, in backdrop);
     }
 
@@ -25,29 +25,29 @@ internal static class SpanPalette
     {
         return style switch
         {
-            SpanStyle.Keyword => view.GetAttributeForRole(VisualRole.CodeKeyword),
+            SpanStyle.Keyword => view.GetAttributeForRole(VisualRole.HotNormal),
             SpanStyle.Comment => view.GetAttributeForRole(VisualRole.CodeComment),
-            SpanStyle.StringLiteral => view.GetAttributeForRole(VisualRole.CodeString),
-            SpanStyle.Number => view.GetAttributeForRole(VisualRole.CodeNumber),
-            SpanStyle.TypeName => view.GetAttributeForRole(VisualRole.CodeType),
+            SpanStyle.StringLiteral => normal,
+            SpanStyle.Number => normal,
+            SpanStyle.TypeName => normal,
             SpanStyle.Heading => view.GetAttributeForRole(VisualRole.HotNormal),
             SpanStyle.Bold => new Terminal.Gui.Drawing.Attribute(normal.Foreground, normal.Background, TextStyle.Bold),
-            SpanStyle.Dim => new Terminal.Gui.Drawing.Attribute(ColorName16.DarkGray, normal.Background),
-            SpanStyle.Cyan => Colored(ColorName16.BrightCyan, normal),
-            SpanStyle.Red => Colored(ColorName16.BrightRed, normal),
-            SpanStyle.Green => Colored(ColorName16.BrightGreen, normal),
-            SpanStyle.Blue => Colored(ColorName16.BrightBlue, normal),
-            SpanStyle.Magenta => Colored(ColorName16.BrightMagenta, normal),
-            SpanStyle.Yellow => Colored(ColorName16.BrightYellow, normal),
-            SpanStyle.Black => Colored(ColorName16.Black, normal),
+            SpanStyle.Dim => new Terminal.Gui.Drawing.Attribute(in Vga.DarkGray, normal.Background),
+            SpanStyle.Cyan => Colored(Vga.BrightCyan, normal),
+            SpanStyle.Red => Colored(Vga.BrightRed, normal),
+            SpanStyle.Green => Colored(Vga.BrightGreen, normal),
+            SpanStyle.Blue => Colored(Vga.BrightBlue, normal),
+            SpanStyle.Magenta => Colored(Vga.BrightMagenta, normal),
+            SpanStyle.Yellow => Colored(Vga.BrightYellow, normal),
+            SpanStyle.Black => Colored(Vga.Black, normal),
             SpanStyle.Normal => normal,
             _ => normal,
         };
     }
 
-    private static Terminal.Gui.Drawing.Attribute Colored(ColorName16 foreground, Terminal.Gui.Drawing.Attribute normal)
+    private static Terminal.Gui.Drawing.Attribute Colored(Color foreground, Terminal.Gui.Drawing.Attribute normal)
     {
-        Color color = new(in foreground);
+        Color color = foreground;
         Color backdrop = normal.Background;
         return new Terminal.Gui.Drawing.Attribute(in color, in backdrop);
     }

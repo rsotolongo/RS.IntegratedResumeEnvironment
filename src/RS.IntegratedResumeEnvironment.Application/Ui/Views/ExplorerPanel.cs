@@ -1,23 +1,25 @@
+using RS.IntegratedResumeEnvironment.Application.Ui.Styling;
 using RS.IntegratedResumeEnvironment.Domain.Content;
-using Terminal.Gui.Drawing;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 
 namespace RS.IntegratedResumeEnvironment.Application.Ui.Views;
 
-internal sealed class ExplorerPanel : FrameView
+internal sealed class ExplorerPanel : BorlandFrame
 {
     public ExplorerPanel()
+        : base(BorlandSchemes.Frame, BorlandSchemes.Desktop)
     {
-        Title = "Explorer";
-        BorderStyle = LineStyle.Double;
-        Add(Tree);
+        SetCaption("Explorer");
+        Body.Add(Tree);
+        FocusTarget = Tree;
+        AttachScroll(Tree);
         Tree.SelectionChanged += OnSelectionChanged;
     }
 
     public event EventHandler<FileSelectedEventArgs>? FileSelected;
 
-    private TreeView Tree { get; } = new() { X = 0, Y = 0, Width = Dim.Fill(), Height = Dim.Fill() };
+    private ScrollTreeView Tree { get; } = new() { X = 0, Y = 0, Width = Dim.Fill(), Height = Dim.Fill() };
 
     public void Load(FolderNode root)
     {

@@ -9,15 +9,35 @@ namespace RS.IntegratedResumeEnvironment.Application.Ui;
 
 internal sealed class MainWindow : Window
 {
+    private bool _dark = true;
+
     public MainWindow(MainWindowActions actions)
     {
         ArgumentNullException.ThrowIfNull(actions);
         BorderStyle = LineStyle.None;
         SchemeName = BorlandSchemes.Desktop;
-        Explorer = new ExplorerPanel { X = 0, Y = 1, Width = Dim.Percent(28), Height = Dim.Percent(62) };
-        Editor = new EditorPanel { X = Pos.Right(Explorer), Y = 1, Width = Dim.Fill(), Height = Dim.Percent(62) };
-        Terminal = new TerminalPanel { X = 0, Y = Pos.Bottom(Explorer), Width = Dim.Fill(), Height = Dim.Fill(1) };
-        Add(Explorer, Editor, Terminal, BuildMenu(actions), BuildStatus(actions));
+        Explorer = new ExplorerPanel { X = 0, Y = 1, Width = Dim.Percent(28), Height = Dim.Fill(1), Visible = false };
+        Editor = new EditorPanel
+        {
+            X = Pos.Right(Explorer),
+            Y = 1,
+            Width = Dim.Fill(),
+            Height = Dim.Percent(62),
+            Visible = false,
+        };
+        Terminal = new TerminalPanel
+        {
+            X = Pos.Right(Explorer),
+            Y = Pos.Bottom(Editor),
+            Width = Dim.Fill(),
+            Height = Dim.Fill(1),
+            Visible = false,
+        };
+        Explorer.CloseRequested += (_, _) => actions.CloseFolder();
+        Terminal.CloseRequested += (_, _) => actions.CloseFolder();
+        Editor.CloseRequested += (_, _) => Editor.Clear();
+        Status = BuildStatus(actions);
+        Add(Explorer, Editor, Terminal, BuildMenu(actions), Status);
     }
 
     public ExplorerPanel Explorer { get; }
@@ -26,64 +46,124 @@ internal sealed class MainWindow : Window
 
     public TerminalPanel Terminal { get; }
 
-    private Shortcut Origin { get; } = new() { Title = "Loading..." };
+    private StatusLine Status { get; }
 
     public void SetStatus(string text)
     {
-        Origin.Title = text;
-        Origin.SetNeedsDraw();
+        Status.SetOrigin(text);
+    }
+
+    public bool HandleKey(Key key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        if (key == Key.Tab || key == Key.F6)
+        {
+            return CycleFocus(1);
+        }
+
+        return key == Key.Tab.WithShift || key == Key.F6.WithShift ? CycleFocus(-1) : Status.Handle(key);
+    }
+
+    public void ShowPanels(bool visible)
+    {
+        Explorer.Visible = visible;
+        Editor.Visible = visible;
+        Terminal.Visible = visible;
+        SetNeedsDraw();
     }
 
     public void ApplyTheme(bool dark)
     {
-        SchemeName = dark ? BorlandSchemes.Desktop : BorlandSchemes.LightDesktop;
+        _dark = dark;
+        string frame = dark ? BorlandSchemes.Frame : BorlandSchemes.LightFrame;
+        string content = dark ? BorlandSchemes.Desktop : BorlandSchemes.LightDesktop;
+        SchemeName = content;
+        Explorer.ApplyScheme(frame, content);
+        Editor.ApplyScheme(frame, content);
+        Terminal.ApplyScheme(frame, BorlandSchemes.Console);
         SetNeedsDraw();
     }
 
-    private static MenuBar BuildMenu(MainWindowActions actions)
+    protected override bool OnDrawingContent(DrawContext? context)
+    {
+        Color gray = Vga.Gray;
+        Color backdrop = _dark ? Vga.Blue : Vga.White;
+        SetAttribute(new Terminal.Gui.Drawing.Attribute(in gray, in backdrop));
+        string row = string.Concat(Enumerable.Repeat("▓", Viewport.Width));
+        for (int y = 0; y < Viewport.Height; y++)
+        {
+            Move(0, y);
+            AddStr(row);
+        }
+
+        return true;
+    }
+
+    private static StatusLine BuildStatus(MainWindowActions actions)
+    {
+        return new StatusLine(
+        [
+            new StatusKey(Key.F1, "F1", "Help", actions.About),
+            new StatusKey(Key.F3, "F3", "Open", actions.OpenFolder),
+            new StatusKey(Key.F9.WithCtrl, "Ctrl+F9", "Run", actions.Run),
+            new StatusKey(Key.F4, "F4", "Terminal", actions.FocusTerminal),
+            new StatusKey(Key.X.WithAlt, "Alt+X", "Exit", actions.Exit),
+        ])
+        {
+            SchemeName = BorlandSchemes.Chrome,
+        };
+    }
+
+    private bool CycleFocus(int step)
+    {
+        List<View> order = [.. new BorlandFrame[] { Explorer, Editor, Terminal }.Where(static panel => panel.Visible).Select(static panel => panel.FocusTarget!)];
+        if (order.Count is 0)
+        {
+            return false;
+        }
+
+        int current = order.FindIndex(static view => view.HasFocus);
+        int start = step > 0 ? -1 : order.Count;
+        int next = ((current < 0 ? start : current) + step + order.Count) % order.Count;
+        order[next].SetFocus();
+        return true;
+    }
+
+    private MenuBar BuildMenu(MainWindowActions actions)
     {
         return new MenuBar(
         [
-            new MenuBarItem(
+            Top(
                 "_File",
-                [
-                    new MenuItem("_Open Folder...", "Choose an application", actions.OpenFolder, Key.F2),
-                    new MenuItem("_Close Folder", "Unload the application", actions.CloseFolder, Key.Empty),
-                    new MenuItem("E_xit", "Leave the program", actions.Exit, Key.X.WithAlt),
-                ]),
-            new MenuBarItem("_Run", [new MenuItem("_Run", "Run the default command", actions.Run, Key.F3)]),
-            new MenuBarItem(
+                Item("_Open Folder...", "Choose an application", actions.OpenFolder),
+                Item("_Close Folder", "Unload the application", actions.CloseFolder),
+                Item("E_xit", "Leave the program", actions.Exit)),
+            Top("_Run", Item("_Run", "Run the default command", actions.Run)),
+            Top(
                 "_View",
-                [
-                    new MenuItem("_Terminal", "Focus the terminal", actions.FocusTerminal, Key.F4),
-                    new MenuItem("_Dark theme", "Borland blue", actions.DarkTheme, Key.Empty),
-                    new MenuItem("_Light theme", "High contrast light", actions.LightTheme, Key.Empty),
-                ]),
-            new MenuBarItem(
-                "_Language",
-                [
-                    new MenuItem("_English", "English profile", actions.English, Key.Empty),
-                    new MenuItem("_Spanish", "Perfil en español", actions.Spanish, Key.Empty),
-                ]),
-            new MenuBarItem(
-                "_Help",
-                [
-                    new MenuItem("_About", "About this program", actions.About, Key.F1),
-                    new MenuItem("_Links", "Blog, GitHub and LinkedIn", actions.Links, Key.Empty),
-                ]),
-        ]);
+                Item("_Terminal", "Focus the terminal", actions.FocusTerminal),
+                Item("_Dark theme", "Borland blue", actions.DarkTheme),
+                Item("_Light theme", "High contrast light", actions.LightTheme)),
+            Top("_Language", Item("_English", "English profile", actions.English), Item("_Spanish", "Perfil en español", actions.Spanish)),
+            Top("_Help", Item("_About", "About this program", actions.About), Item("_Links", "Blog, GitHub and LinkedIn", actions.Links)),
+        ])
+        {
+            SchemeName = BorlandSchemes.Chrome,
+            Key = Key.F10,
+        };
     }
 
-    private StatusBar BuildStatus(MainWindowActions actions)
+    private MenuBarItem Top(string title, params MenuItem[] items)
     {
-        return new StatusBar(
-        [
-            new Shortcut(Key.F1, "Help", actions.About, string.Empty),
-            new Shortcut(Key.F2, "Open", actions.OpenFolder, string.Empty),
-            new Shortcut(Key.F3, "Run", actions.Run, string.Empty),
-            new Shortcut(Key.F4, "Terminal", actions.FocusTerminal, string.Empty),
-            new Shortcut(Key.X.WithAlt, "Exit", actions.Exit, string.Empty),
-            Origin,
-        ]);
+        MenuBarItem top = new(title, items);
+        top.PopoverMenuOpenChanged += (_, args) => Status.SetHint(args.NewValue ? Status.Hint : null);
+        return top;
+    }
+
+    private MenuItem Item(string title, string hint, Action action)
+    {
+        MenuItem item = new(title, string.Empty, action, Key.Empty) { Data = hint };
+        item.HasFocusChanged += (_, args) => Status.SetHint(args.NewValue ? hint : Status.Hint);
+        return item;
     }
 }

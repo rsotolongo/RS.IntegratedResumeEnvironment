@@ -44,6 +44,7 @@ internal sealed class WorkspaceController
             DialogFactory.ShowMessage(_app, "Small terminal", "The terminal is smaller than 80x24. Some panels may be cramped.");
         }
 
+        _app.Keyboard.KeyDown += OnKeyDown;
         _work.Start(LoadApplicationsAsync);
     }
 
@@ -61,6 +62,16 @@ internal sealed class WorkspaceController
             null => "Loading...",
             _ => "Unknown",
         };
+    }
+
+    private void OnKeyDown(object? sender, Terminal.Gui.Input.Key key)
+    {
+        if (_app.TopRunnableView != Window)
+        {
+            return;
+        }
+
+        key.Handled = Window.HandleKey(key);
     }
 
     private Task OnUiAsync(Action action, CancellationToken ct)
@@ -119,6 +130,7 @@ internal sealed class WorkspaceController
     private void Open(OpenableApplication application)
     {
         _open = application;
+        Window.ShowPanels(visible: true);
         Window.Explorer.Load(application.Entry.Root);
         Window.Editor.Clear();
         Window.Terminal.Clear();
@@ -131,6 +143,7 @@ internal sealed class WorkspaceController
     private void CloseFolder()
     {
         _open = null;
+        Window.ShowPanels(visible: false);
         Window.Explorer.Clear();
         Window.Editor.Clear();
         Window.Terminal.Clear();
@@ -140,7 +153,7 @@ internal sealed class WorkspaceController
 
     private void Exit()
     {
-        _app.RequestStop();
+        _app.RequestStop(Window);
     }
 
     private void FocusTerminal()
@@ -174,19 +187,19 @@ internal sealed class WorkspaceController
 
     private void About()
     {
-        DialogFactory.ShowMessage(_app, "About", "RS Integrated Resume Environment\nA Turbo Vision style port of the interactive resume.\nBuilt with Terminal.Gui 2.6.0.");
+        DialogFactory.ShowMessage(_app, "About", "RS Integrated Resume Environment\n\nA Turbo Vision style port of the interactive resume.");
     }
 
     private void Links()
     {
-        DialogFactory.ShowMessage(_app, "Links", "Blog:     https://blog.ricardosotolongo.com\nGitHub:   https://github.com/rsotolongo\nLinkedIn: http://linkedin.com/in/rsotolongo");
+        DialogFactory.ShowMessage(_app, "Links", "Blog:      https://blog.ricardosotolongo.com\n\nGitHub:    https://github.com/rsotolongo\n\nLinkedIn:  https://linkedin.com/in/rsotolongo");
     }
 
     private void Run()
     {
         if (_open is null)
         {
-            DialogFactory.ShowMessage(_app, "Run", "Open a folder first (F2).");
+            DialogFactory.ShowMessage(_app, "Run", "Open a folder first (F3).");
             return;
         }
 
@@ -238,7 +251,7 @@ internal sealed class WorkspaceController
     {
         if (_open is null)
         {
-            Window.Terminal.Append(StyledLine.Of("No folder is open. Press F2 to open one.", SpanStyle.Red));
+            Window.Terminal.Append(StyledLine.Of("No folder is open. Press F3 to open one.", SpanStyle.Red));
             return;
         }
 
