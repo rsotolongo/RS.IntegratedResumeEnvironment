@@ -28,7 +28,7 @@ internal static class Samples
 
     public static async Task<Profile> LoadProfileAsync()
     {
-        string json = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "data", "profile.en.json"), CancellationToken.None).ConfigureAwait(true);
+        string json = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "data", "profileResponse.en.json"), CancellationToken.None).ConfigureAwait(true);
         return JsonSerializer.Deserialize<Profile>(json, JsonOptions)!;
     }
 

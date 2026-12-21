@@ -15,7 +15,7 @@ namespace RS.IntegratedResumeEnvironment.Infrastructure.Tests;
 /// </summary>
 public sealed class SourceTests
 {
-    private static readonly string ProfileJson = File.ReadAllText(Path.Combine(SourceFixture.DataDirectory, "profile.en.json"));
+    private static readonly string ProfileJson = File.ReadAllText(Path.Combine(SourceFixture.DataDirectory, "profileResponse.en.json"));
 
     private static readonly string MissingDirectory = Path.Combine(Path.GetTempPath(), "missing-data-dir");
 
@@ -89,7 +89,7 @@ public sealed class SourceTests
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Code.Should().Be("Source.Unavailable");
-        result.Error.Description.Should().Contain("profile.en.json");
+        result.Error.Description.Should().Contain("profileResponse.en.json");
     }
 
     /// <summary>
@@ -120,7 +120,7 @@ public sealed class SourceTests
         Result<Sourced<IReadOnlyList<ApplicationEntry>>, Error> result = await SourceFixture.Catalog(handler).GetAsync(CancellationToken.None).ConfigureAwait(true);
 
         result.Value.Origin.Should().Be(DataOrigin.Local);
-        result.Value.Value.Should().HaveCount(15);
+        result.Value.Value.Should().HaveCount(17);
         result.Value.Value.Single(static entry => entry.Name is "LinkedInProfile").Root.Folders.Should().NotBeEmpty();
     }
 
@@ -148,7 +148,10 @@ public sealed class SourceTests
     {
         Result<IReadOnlyList<ApplicationScript>, Error> result = await SourceFixture.Scripts().GetAsync(CancellationToken.None).ConfigureAwait(true);
 
-        result.Value.Should().HaveCount(14);
+        result.Value.Should().HaveCount(16);
+        result.Value.Single(static script => script.Application is "BusinessCard").DownloadFormats.Should().Equal("jpg", "png", "vcf");
+        result.Value.Single(static script => script.Application is "ShortBio").DownloadFormats.Should().Equal("pdf", "docx", "json", "md", "xml");
+        result.Value.Single(static script => script.Application is "FullBio").DownloadFormats.Should().Equal("pdf", "docx", "json", "md", "xml");
         ApplicationScript devTools = result.Value.Single(static script => script.Application is "DevTools");
         devTools.Commands.Should().Contain(static command => command.IsDefault && command.OpensResultScreen);
         IEnumerable<OutputSpan> spans = result.Value

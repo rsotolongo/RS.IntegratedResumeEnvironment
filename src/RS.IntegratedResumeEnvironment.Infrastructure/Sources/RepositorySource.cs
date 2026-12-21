@@ -10,7 +10,7 @@ namespace RS.IntegratedResumeEnvironment.Infrastructure.Sources;
 
 internal sealed class RepositorySource(HttpClient client, LocalDataReader reader, LiveThenLocalLoader loader, IOptions<ApiOptions> options) : IRepositorySource
 {
-    private const string _localFile = "repositories.json";
+    private const string _localFile = "repositoriesResponse.json";
 
     public Task<Result<Sourced<IReadOnlyList<RepositoryLink>>, Error>> GetAsync(CancellationToken ct)
     {

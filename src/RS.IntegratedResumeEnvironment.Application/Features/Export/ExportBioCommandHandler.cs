@@ -9,8 +9,6 @@ namespace RS.IntegratedResumeEnvironment.Application.Features.Export;
 
 internal sealed class ExportBioCommandHandler(IProfileSource profiles) : ICommandHandler<ExportBioCommand, Result<string, Error>>
 {
-    private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
-
     public async Task<Result<string, Error>> HandleAsync(ExportBioCommand command, CancellationToken ct)
     {
         Result<Sourced<Profile>, Error> profile = await profiles.GetAsync(command.Locale, ct).ConfigureAwait(false);
@@ -20,18 +18,7 @@ internal sealed class ExportBioCommandHandler(IProfileSource profiles) : IComman
         }
 
         BioDocument document = new BioBuilder(profile.Value.Value, BioLabels.For(command.Locale), command.Kind).Build();
-        string path = Path.Combine(command.Directory, FileNameOf(command));
-        try
-        {
-            Directory.CreateDirectory(command.Directory);
-            await File.WriteAllTextAsync(path, Render(command.Format, document), Utf8, ct).ConfigureAwait(false);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return ExportErrors.WriteFailed(path);
-        }
-
-        return path;
+        return await DownloadFile.SaveAsync(command.Directory, FileNameOf(command), () => Render(command.Format, document), ct).ConfigureAwait(false);
     }
 
     private static string FileNameOf(ExportBioCommand command)
@@ -43,19 +30,23 @@ internal sealed class ExportBioCommandHandler(IProfileSource profiles) : IComman
             ExportFormat.Json => "json",
             ExportFormat.Markdown => "md",
             ExportFormat.Xml => "xml",
-            _ => "json",
+            ExportFormat.Pdf => "pdf",
+            ExportFormat.Docx => "docx",
+            _ => throw new ArgumentOutOfRangeException(nameof(command)),
         };
-        return $"bio-{kind}-{locale}.{extension}";
+        return $"Ricardo-Sotolongo-{kind}-bio-{locale}.{extension}";
     }
 
-    private static string Render(ExportFormat format, BioDocument document)
+    private static byte[] Render(ExportFormat format, BioDocument document)
     {
         return format switch
         {
-            ExportFormat.Json => BioJsonWriter.Write(document),
-            ExportFormat.Markdown => BioMarkdownWriter.Write(document),
-            ExportFormat.Xml => BioXmlWriter.Write(document),
-            _ => BioJsonWriter.Write(document),
+            ExportFormat.Json => Encoding.UTF8.GetBytes(BioJsonWriter.Write(document)),
+            ExportFormat.Markdown => Encoding.UTF8.GetBytes(BioMarkdownWriter.Write(document)),
+            ExportFormat.Xml => Encoding.UTF8.GetBytes(BioXmlWriter.Write(document)),
+            ExportFormat.Pdf => BioPdfWriter.Write(document),
+            ExportFormat.Docx => BioDocxWriter.Write(document),
+            _ => throw new ArgumentOutOfRangeException(nameof(format)),
         };
     }
 }

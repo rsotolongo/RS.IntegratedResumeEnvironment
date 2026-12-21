@@ -9,7 +9,7 @@ namespace RS.IntegratedResumeEnvironment.Infrastructure.Sources;
 
 internal sealed class ApplicationCatalog(HttpClient client, LocalDataReader reader, LiveThenLocalLoader loader) : IApplicationCatalog
 {
-    private const string _localFile = "content.json";
+    private const string _localFile = "contentResponse.json";
 
     public Task<Result<Sourced<IReadOnlyList<ApplicationEntry>>, Error>> GetAsync(CancellationToken ct)
     {

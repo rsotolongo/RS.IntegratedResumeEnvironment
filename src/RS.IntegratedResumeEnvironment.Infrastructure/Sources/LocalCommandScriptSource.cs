@@ -11,7 +11,7 @@ namespace RS.IntegratedResumeEnvironment.Infrastructure.Sources;
 
 internal sealed class LocalCommandScriptSource(LocalDataReader reader, ILogger<LocalCommandScriptSource> logger) : ICommandScriptSource
 {
-    private const string _localFile = "commands.json";
+    private const string _localFile = "terminalCommands.json";
 
     public async Task<Result<IReadOnlyList<ApplicationScript>, Error>> GetAsync(CancellationToken ct)
     {

@@ -10,13 +10,14 @@ internal static class BioScreen
         ArgumentNullException.ThrowIfNull(document);
         List<StyledLine> lines =
         [
-            StyledLine.Of(document.Title, SpanStyle.Heading),
-            StyledLine.Of(document.Subtitle, SpanStyle.Dim),
+            StyledLine.Of(document.Title, SpanStyle.Yellow),
+            StyledLine.Of(document.Subtitle, SpanStyle.Yellow),
         ];
         foreach (BioSection section in document.Sections)
         {
             lines.Add(StyledLine.Plain(string.Empty));
             lines.Add(StyledLine.Of("▌ " + section.Heading.ToUpperInvariant(), SpanStyle.Cyan));
+            lines.Add(StyledLine.Plain(string.Empty));
             lines.AddRange(section.Lines.SelectMany(line => TextWrap.Wrap(line, width)).Select(static line => StyledLine.Plain(line)));
         }
 

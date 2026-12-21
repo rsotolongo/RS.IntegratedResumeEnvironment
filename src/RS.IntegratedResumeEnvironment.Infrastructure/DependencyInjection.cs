@@ -3,9 +3,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using RS.IntegratedResumeEnvironment.Domain.Sources;
+using RS.IntegratedResumeEnvironment.Domain.Tools;
 using RS.IntegratedResumeEnvironment.Infrastructure.Local;
 using RS.IntegratedResumeEnvironment.Infrastructure.Options;
 using RS.IntegratedResumeEnvironment.Infrastructure.Sources;
+using RS.IntegratedResumeEnvironment.Infrastructure.Tools;
 
 namespace RS.IntegratedResumeEnvironment.Infrastructure;
 
@@ -35,7 +37,24 @@ public static class DependencyInjection
             .AddStandardResilienceHandler(ConfigureResilience);
         services.AddHttpClient<IRepositorySource, RepositorySource>(static (provider, client) => client.BaseAddress = provider.GetRequiredService<IOptions<ApiOptions>>().Value.RepositoriesBaseAddress)
             .AddStandardResilienceHandler(ConfigureResilience);
+        services.AddHttpClient<ISkillCatalogSource, SkillCatalogClient>(
+            static (provider, client) => client.BaseAddress = provider.GetRequiredService<IOptions<ApiOptions>>().Value.SkillsCatalogBaseAddress)
+            .AddStandardResilienceHandler(ConfigureResilience);
+        services.AddHttpClient<ISkillSummarizer, SkillSummarizerClient>(
+            static (provider, client) => client.BaseAddress = provider.GetRequiredService<IOptions<ApiOptions>>().Value.SkillsSummarizerBaseAddress)
+            .AddStandardResilienceHandler(ConfigureModelResilience);
+        services.AddHttpClient<IExperienceComparer, ExperienceComparerClient>(
+            static (provider, client) => client.BaseAddress = provider.GetRequiredService<IOptions<ApiOptions>>().Value.ExperienceComparerBaseAddress)
+            .AddStandardResilienceHandler(ConfigureModelResilience);
         return services;
+    }
+
+    private static void ConfigureModelResilience(HttpStandardResilienceOptions options)
+    {
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(45);
+        options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(40);
+        options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(80);
+        options.Retry.DisableForUnsafeHttpMethods();
     }
 
     private static void ConfigureResilience(HttpStandardResilienceOptions options)

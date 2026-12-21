@@ -4,6 +4,7 @@ using NSubstitute;
 using RS.IntegratedResumeEnvironment.Application.Abstractions.Messaging;
 using RS.IntegratedResumeEnvironment.Application.Features.Bio;
 using RS.IntegratedResumeEnvironment.Application.Features.Content;
+using RS.IntegratedResumeEnvironment.Application.Features.Export;
 using RS.IntegratedResumeEnvironment.Application.FileTypes;
 using RS.IntegratedResumeEnvironment.Application.Indentation;
 using RS.IntegratedResumeEnvironment.Domain.Common;
@@ -96,8 +97,10 @@ public sealed class ContentAndBioTests
         Result<Sourced<BioDocument>, Error> result = await TestHost.SenderOf(scope).SendAsync(new GetBioQuery(Locale.En, BioKind.Short), CancellationToken.None).ConfigureAwait(true);
 
         BioSection experience = result.Value.Value.Sections.Single(static section => section.Heading is "Experience");
+        result.Value.Value.Sections.Take(2).Select(static section => section.Heading).Should().Equal("Summary", "Skills");
         experience.Lines.Count(static line => line.StartsWith("  - ", StringComparison.Ordinal)).Should().BeLessThanOrEqualTo(6);
         experience.Lines.Count(static line => line.Contains(" (20", StringComparison.Ordinal)).Should().Be(2);
+        experience.Lines.Should().Contain(static line => line.Contains("Marcum (2020/03 - 2021/04)", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -114,6 +117,70 @@ public sealed class ContentAndBioTests
         Result<Sourced<BioDocument>, Error> result = await TestHost.SenderOf(scope).SendAsync(new GetBioQuery(Locale.En, BioKind.Full), CancellationToken.None).ConfigureAwait(true);
 
         result.Value.Value.Sections.Select(static section => section.Heading).Should().Contain(["Contact", "About", "Experience", "Education", "Skills", "Recommendations"]);
+        BioSection experience = result.Value.Value.Sections.Single(static section => section.Heading is "Experience");
+        experience.Lines.Should().Contain(static line => line.Contains("Marcum (2020/03 - 2021/04)", StringComparison.Ordinal));
+        experience.Lines.Count(static line => line.StartsWith("  Tools and technologies used: ", StringComparison.Ordinal))
+            .Should().Be(profile.Experiences.Count(static item => item.Technologies.Count > 0));
+        foreach (string heading in new[] { "Education", "Certifications", "Publications", "Honors & Awards", "Organizations", "Interests", "Recommendations" })
+        {
+            IReadOnlyList<string> lines = result.Value.Value.Sections.Single(section => section.Heading == heading).Lines;
+            lines.Count(static line => line.Length is 0).Should().Be(lines.Count / 2);
+        }
+    }
+
+    /// <summary>
+    /// Bio downloads use the selected directory and the web filename convention.
+    /// </summary>
+    /// <param name="kind">The bio variant.</param>
+    /// <param name="locale">The selected language.</param>
+    /// <param name="format">The requested format.</param>
+    /// <param name="fileSuffix">The expected filename suffix.</param>
+    /// <param name="signature">The start of the resulting file.</param>
+    /// <returns>The task.</returns>
+    [Theory]
+    [InlineData(nameof(BioKind.Short), Locale.En, nameof(ExportFormat.Pdf), "short-bio-en.pdf", "%PDF")]
+    [InlineData(nameof(BioKind.Full), Locale.Es, nameof(ExportFormat.Docx), "full-bio-es.docx", "PK")]
+    [InlineData(nameof(BioKind.Short), Locale.Es, nameof(ExportFormat.Json), "short-bio-es.json", "{")]
+    [InlineData(nameof(BioKind.Full), Locale.En, nameof(ExportFormat.Markdown), "full-bio-en.md", "# ")]
+    [InlineData(nameof(BioKind.Full), Locale.En, nameof(ExportFormat.Xml), "full-bio-en.xml", "<?xml")]
+    public async Task BioDownloadWritesRequestedFormatAsync(string kind, Locale locale, string format, string fileSuffix, string signature)
+    {
+        Profile profile = await Samples.LoadProfileAsync().ConfigureAwait(true);
+        DirectoryInfo temporary = Directory.CreateTempSubdirectory();
+        try
+        {
+            string downloads = Path.Combine(temporary.FullName, "downloads");
+            ExportBioCommandHandler handler = new(ProfilesOf(profile));
+            ExportBioCommand command = new(locale, Enum.Parse<BioKind>(kind), Enum.Parse<ExportFormat>(format), downloads);
+            Result<string, Error> result = await handler.HandleAsync(command, CancellationToken.None).ConfigureAwait(true);
+
+            result.IsSuccess.Should().BeTrue();
+            result.Value.Should().Be(Path.Combine(downloads, "Ricardo-Sotolongo-" + fileSuffix));
+            byte[] file = await File.ReadAllBytesAsync(result.Value, CancellationToken.None).ConfigureAwait(true);
+            System.Text.Encoding.ASCII.GetString(file, 0, signature.Length).Should().Be(signature);
+        }
+        finally
+        {
+            temporary.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// Business card downloads use the requested image or contact encoding.
+    /// </summary>
+    /// <param name="format">The requested format.</param>
+    /// <param name="signature">The hexadecimal file signature.</param>
+    [Theory]
+    [InlineData("jpg", "FFD8FF")]
+    [InlineData("png", "89504E470D0A1A0A")]
+    [InlineData("vcf", "424547494E3A5643415244")]
+    public void BusinessCardDownloadEncodesRequestedFormat(string format, string signature)
+    {
+        BusinessCard card = new("Ada Lovelace", "Mathematician", "+44 20 0000 0000", "ada@example.test", "https://example.test/");
+
+        byte[] bytes = BusinessCardWriter.Write(card, format);
+
+        Convert.ToHexString(bytes.AsSpan(0, signature.Length / 2)).Should().Be(signature);
     }
 
     private static IProfileSource ProfilesOf(Profile profile)

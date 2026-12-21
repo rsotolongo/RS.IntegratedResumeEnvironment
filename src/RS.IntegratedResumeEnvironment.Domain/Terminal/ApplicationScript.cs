@@ -9,6 +9,11 @@ namespace RS.IntegratedResumeEnvironment.Domain.Terminal;
 public sealed record ApplicationScript(string Application, string Name, IReadOnlyList<CommandScript> Commands)
 {
     /// <summary>
+    /// The formats offered by the application's result dialog.
+    /// </summary>
+    public IReadOnlyList<string> DownloadFormats { get; init; } = [];
+
+    /// <summary>
     /// Finds a command by the exact text typed.
     /// </summary>
     /// <param name="input">The typed text.</param>

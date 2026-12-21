@@ -1,5 +1,6 @@
 .vs/
-.claude/
+.claude/*
+!.claude/skills/
 .remember/
 .superpowers/
 .vs/

@@ -5,7 +5,9 @@ namespace RS.IntegratedResumeEnvironment.Application.Features.Bio;
 internal sealed record BioLabels(
     string Contact,
     string About,
+    string Summary,
     string Experience,
+    string ToolsUsed,
     string Education,
     string Certifications,
     string Projects,
@@ -22,7 +24,9 @@ internal sealed record BioLabels(
     private static readonly BioLabels English = new(
         "Contact",
         "About",
+        "Summary",
         "Experience",
+        "Tools and technologies used",
         "Education",
         "Certifications",
         "Projects",
@@ -39,7 +43,9 @@ internal sealed record BioLabels(
     private static readonly BioLabels Spanish = new(
         "Contacto",
         "Acerca de",
+        "Resumen",
         "Experiencia",
+        "Herramientas y tecnologías utilizadas",
         "Educación",
         "Certificaciones",
         "Proyectos",

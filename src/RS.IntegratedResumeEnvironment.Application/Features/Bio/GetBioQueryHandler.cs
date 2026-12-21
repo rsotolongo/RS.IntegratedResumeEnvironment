@@ -15,7 +15,7 @@ internal sealed class GetBioQueryHandler(IProfileSource profiles) : IQueryHandle
             return profile.Error;
         }
 
-        BioDocument document = new BioBuilder(profile.Value.Value, BioLabels.For(query.Locale), query.Kind).Build();
+        BioDocument document = new BioBuilder(profile.Value.Value, BioLabels.For(query.Locale), query.Kind, forDialog: true).Build();
         return new Sourced<BioDocument>(document, profile.Value.Origin);
     }
 }

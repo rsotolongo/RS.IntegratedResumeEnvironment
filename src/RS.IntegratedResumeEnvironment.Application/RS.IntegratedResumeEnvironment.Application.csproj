@@ -8,6 +8,9 @@
     <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Infrastructure\RS.IntegratedResumeEnvironment.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
     <PackageReference Include="Terminal.Gui" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Hosting" />

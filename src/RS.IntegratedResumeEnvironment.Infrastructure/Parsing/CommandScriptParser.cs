@@ -18,7 +18,10 @@ internal static class CommandScriptParser
                 commands.Add(ParseCommand(command));
             }
 
-            result.Add(new ApplicationScript(Text(item, "application"), Text(item, "name"), commands));
+            IReadOnlyList<string> formats = item.TryGetProperty("downloadFormats", out JsonElement downloads)
+                ? [.. downloads.EnumerateArray().Select(static format => format.GetString() ?? string.Empty)]
+                : [];
+            result.Add(new ApplicationScript(Text(item, "application"), Text(item, "name"), commands) { DownloadFormats = formats });
         }
 
         return result;

@@ -24,13 +24,13 @@ internal sealed class WorkspaceController
     private OpenableApplication? _open;
     private DataOrigin? _origin;
 
-    public WorkspaceController(IApplication app, ISender sender, BackgroundWork work)
+    public WorkspaceController(IApplication app, ISender sender, BackgroundWork work, string downloadsDirectory)
     {
         _app = app;
         _sender = sender;
         _work = work;
         Window = new MainWindow(new MainWindowActions(OpenFolder, CloseFolder, Exit, Run, FocusTerminal, DarkTheme, LightTheme, English, Spanish, About, Links));
-        _screens = new ResultScreenPresenter(app, sender, work);
+        _screens = new ResultScreenPresenter(app, sender, work, downloadsDirectory);
         Window.Explorer.FileSelected += OnFileSelected;
         Window.Terminal.CommandEntered += OnCommandEntered;
     }
@@ -281,7 +281,7 @@ internal sealed class WorkspaceController
         }
 
         Window.Terminal.Append(StyledLine.Of("> " + input, SpanStyle.Cyan));
-        Replay(result.Value.Lines, result.Value.OpensResultScreen ? () => _screens.Show(script.Application) : static () => { });
+        Replay(result.Value.Lines, result.Value.OpensResultScreen ? () => _screens.Show(script) : static () => { });
     }
 
     private void Replay(IReadOnlyList<OutputLine> lines, Action onDone)

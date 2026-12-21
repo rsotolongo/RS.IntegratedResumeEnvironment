@@ -26,7 +26,11 @@ Use a terminal of at least 80x24 with a colour palette; a smaller one shows a wa
 | `Up/Down`  | Terminal command history; scroll in the editor or dialogs |
 | `Tab`      | Complete a terminal command                               |
 
-Terminal commands are only the recorded ones of the open application plus `help` and `clear`. A command flagged in the data (for example `npm run dev` in Business Card, Short Bio, Full Bio and Portfolio Landing) opens its result screen when its output finishes. The Short Bio and Full Bio screens have JSON, Markdown and XML download buttons that write to the current directory (`bio-short-en.json`, ...). The Language menu switches the profile between English and Spanish.
+Terminal commands are only the recorded ones of the open application plus `help` and `clear`. When a command's `instructions` array contains `"showOutputDialog = true"`, the console opens a native result screen after replaying the recorded output. The console selects the screen by the enclosing `application` value. The application-level `outputDialog` string is preserved for the Vue app, where it supplies the component name and props.
+
+To try it, open Business Card with `F3` and enter `npm run dev` in the terminal. The Business Card dialog opens after the last output line. The Language menu switches the profile between English and Spanish.
+
+Business Card offers JPG, PNG and VCF. Short Bio and Full Bio offer PDF, DOCX, JSON, Markdown and XML. Each dialog reads its download formats from `terminalCommands.json`. Files go to `~/Downloads` by default. Set `Downloads:Directory` in `appsettings.json` or set the `Downloads__Directory` environment variable to choose a different directory. Filenames follow the web app, for example `Ricardo-Sotolongo-business-card.png` and `Ricardo-Sotolongo-short-bio-en.pdf`. On Linux, image and PDF exports use system fonts through Fontconfig.
 
 The status line shows `Live` when the data came from the APIs and `Offline (local data)` when it came from the local files.
 
@@ -34,14 +38,16 @@ The status line shows `Live` when the data came from the APIs and `Offline (loca
 
 Each load tries the live API (5 second budget, one retry) and falls back to a JSON file in `data/`, which is copied beside the executable:
 
-| File                                | Source                                                              |
-| ----------------------------------- | ------------------------------------------------------------------- |
-| `content.json`                      | `GET /v1/content` (application source trees)                        |
-| `profile.en.json`, `profile.es.json`| `GET /v1/profile/rsotolongo?locale=en\|es`                          |
-| `repositories.json`                 | `GET /v1/repositories/rsotolongo`                                   |
-| `commands.json`                     | No API exists: converted from `terminalCommands.js` of the web app  |
+| File                                                 | Source                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| `contentResponse.json`                               | `GET /v1/content` (application source trees)            |
+| `profileResponse.en.json`, `profileResponse.es.json` | `GET /v1/profile/rsotolongo?locale=en\|es`              |
+| `repositoriesResponse.json`                          | `GET /v1/repositories/rsotolongo`                       |
+| `terminalCommands.json`                              | Local conversion of the web app's `terminalCommands.js` |
 
-The API origins are in `src/RS.IntegratedResumeEnvironment.Application/appsettings.json` (`Api` section) and are the production ones of the web app. `content.json` was converted from `contentResponse.js` of the web app because the content API answered HTTP 502 when the data was prepared. To refresh a file, save the endpoint's JSON over it (for example `curl -o data/profile.en.json "https://linkedin-profile-aymg466r6q-uc.a.run.app/v1/profile/rsotolongo?locale=en"`).
+The API origins are in `src/RS.IntegratedResumeEnvironment.Application/appsettings.json` (`Api` section) and are the production ones of the web app. `contentResponse.json` was converted from `contentResponse.js` of the web app because the content API answered HTTP 502 when the data was prepared. To refresh a file, save the endpoint's JSON over it (for example `curl -o data/profileResponse.en.json "https://linkedin-profile-aymg466r6q-uc.a.run.app/v1/profile/rsotolongo?locale=en"`).
+
+The `sync-resume-data` skill automates regenerating these files from the web app's JS data modules (`.claude/skills/`; exposed to Codex through `.agents/skills/sync-resume-data/`): ask the agent to "sync the resume data" or run `node .claude/skills/sync-resume-data/scripts/sync.mjs`.
 
 Logs are written to `logs/` beside the executable and never to the console.
 
@@ -69,8 +75,8 @@ The root `.editorconfig` sets every analyzer diagnostic to error. `global.json` 
 
 ## Known limits
 
-- DevTools (SOAP catalog, summarizer, comparer) is not ported: its terminal script runs and then shows a "not available in the console yet" message.
+- DevTools (`./DevTools`) opens a Tools dialog with Skill Summarize and Experience Compare. Both call live services (the `Api` settings `SkillsCatalogBaseAddress`, `SkillsSummarizerBaseAddress`, `ExperienceComparerBaseAddress`) and have no local fallback: when a service fails the dialog shows the error and the web app's precomputed example. The job description is a single line, and the summarizer and comparer wait up to 45 seconds.
 - The Pascal indenter is a simplified begin/end/try/case/repeat approximation of the web app's, and the indentation rebuilding in general is best effort because the content API trims lines.
-- Downloads are JSON, Markdown and XML only (no PDF, DOCX or PNG), and they contain the sections the screen shows rather than the web app's full-profile JSON and XML.
+- Bio downloads use the console bio document.
 - Portfolio screenshots are not shown; only the repository names and URLs.
 - Local data is read only when the live call fails, so startup waits for the live attempt (up to the 5 second budget) before the Explorer list is ready.

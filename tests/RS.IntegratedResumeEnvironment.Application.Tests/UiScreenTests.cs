@@ -50,6 +50,25 @@ public sealed class UiScreenTests
     }
 
     /// <summary>
+    /// Bio headers are yellow and section headings are followed by a blank line.
+    /// </summary>
+    [Fact]
+    public void BioUsesYellowHeadersAndSpacedSectionHeadings()
+    {
+        BioDocument document = new("Ada Lovelace", "Mathematician", [new BioSection("Summary", ["Computing"])]);
+
+        List<StyledLine> lines = BioScreen.Render(document, 80);
+
+        lines.SelectMany(static line => line.Spans).Should().Equal(
+            new StyledSpan("Ada Lovelace", SpanStyle.Yellow),
+            new StyledSpan("Mathematician", SpanStyle.Yellow),
+            new StyledSpan(string.Empty, SpanStyle.Normal),
+            new StyledSpan("▌ SUMMARY", SpanStyle.Cyan),
+            new StyledSpan(string.Empty, SpanStyle.Normal),
+            new StyledSpan("Computing", SpanStyle.Normal));
+    }
+
+    /// <summary>
     /// The highlighter marks comments, strings, numbers and keywords in C#.
     /// </summary>
     [Fact]

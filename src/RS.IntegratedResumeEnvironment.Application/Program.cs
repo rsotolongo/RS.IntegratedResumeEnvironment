@@ -30,7 +30,11 @@ app.Init();
 DosCursor.Install(app);
 BackgroundWork work = host.Services.GetRequiredService<BackgroundWork>();
 AsyncServiceScope scope = host.Services.CreateAsyncScope();
-WorkspaceController controller = new(app, scope.ServiceProvider.GetRequiredService<ISender>(), work);
+string? configuredDownloads = builder.Configuration["Downloads:Directory"];
+string downloadsDirectory = string.IsNullOrWhiteSpace(configuredDownloads)
+    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
+    : Path.GetFullPath(configuredDownloads);
+WorkspaceController controller = new(app, scope.ServiceProvider.GetRequiredService<ISender>(), work, downloadsDirectory);
 controller.Start();
 await app.RunAsync(controller.Window, CancellationToken.None).ConfigureAwait(false);
 controller.Window.Dispose();
