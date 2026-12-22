@@ -1,3 +1,5 @@
+using RS.IntegratedResumeEnvironment.Domain.Sources;
+
 namespace RS.IntegratedResumeEnvironment.Domain.Terminal;
 
 /// <summary>
@@ -12,6 +14,11 @@ public sealed record ApplicationScript(string Application, string Name, IReadOnl
     /// The formats offered by the application's result dialog.
     /// </summary>
     public IReadOnlyList<string> DownloadFormats { get; init; } = [];
+
+    /// <summary>
+    /// Languages offered by the application's result dialog.
+    /// </summary>
+    public IReadOnlyList<Locale> Locales { get; init; } = [];
 
     /// <summary>
     /// Finds a command by the exact text typed.

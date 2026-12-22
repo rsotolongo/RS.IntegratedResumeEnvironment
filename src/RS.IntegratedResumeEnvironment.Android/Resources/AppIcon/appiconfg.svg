@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
-  <path d="M128 160 L208 228 L128 296" fill="none" stroke="#FFFF55" stroke-width="34" />
-  <rect x="232" y="286" width="100" height="34" fill="#FFFFFF" />
+  <path d="M116 264 V192 H149 Q168 192 168 211 Q168 230 149 230 H116 M143 230 L170 264
+           M224 192 H198 Q183 192 183 210 Q183 228 198 228 H211 Q226 228 226 246 Q226 264 211 264 H183"
+        fill="none" stroke="#FFFFFF" stroke-width="12" />
+  <path d="M245 199 L277 228 L245 257" fill="none" stroke="#FFFF55" stroke-width="14" />
+  <rect x="294" y="254" width="45" height="12" fill="#FFFFFF" />
 </svg>

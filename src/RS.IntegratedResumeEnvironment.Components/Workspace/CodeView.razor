@@ -1,17 +1,16 @@
 @implements IDisposable
 @inject WorkspaceState Workspace
 
-<section class="code" aria-label="@(Workspace.FileName ?? "Editor")">
+<div class="code pane-body">
     @if (Workspace.FileName is null)
     {
-        <p>Choose a file in the Files tab.</p>
+        <p>Select a file in Explorer.</p>
     }
     else
     {
-        <h2>@Workspace.FileName</h2>
         <StyledLines Lines="Workspace.FileLines" />
     }
-</section>
+</div>
 
 @code {
     /// <inheritdoc />

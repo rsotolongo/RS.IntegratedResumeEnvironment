@@ -149,6 +149,9 @@ public sealed class SourceTests
         Result<IReadOnlyList<ApplicationScript>, Error> result = await SourceFixture.Scripts().GetAsync(CancellationToken.None).ConfigureAwait(true);
 
         result.Value.Should().HaveCount(16);
+        result.Value.Single(static script => script.Application is "BusinessCard").Locales.Should().BeEmpty();
+        result.Value.Single(static script => script.Application is "ShortBio").Locales.Should().Equal(Locale.En, Locale.Es);
+        result.Value.Single(static script => script.Application is "FullBio").Locales.Should().Equal(Locale.En, Locale.Es);
         result.Value.Single(static script => script.Application is "BusinessCard").DownloadFormats.Should().Equal("jpg", "png", "vcf");
         result.Value.Single(static script => script.Application is "ShortBio").DownloadFormats.Should().Equal("pdf", "docx", "json", "md", "xml");
         result.Value.Single(static script => script.Application is "FullBio").DownloadFormats.Should().Equal("pdf", "docx", "json", "md", "xml");

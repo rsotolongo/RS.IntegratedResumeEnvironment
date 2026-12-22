@@ -2,9 +2,10 @@
 @inject IJSRuntime Script
 @inject BackNavigation Navigation
 
-<dialog class="alert" @ref="_dialog" role="alertdialog" aria-label="@Title" @oncancel="OnClose">
+<dialog class="alert" @ref="_dialog" role="alertdialog" aria-label="@Title" @onclose="OnClose">
+    <h2>@Title</h2>
     <p>@Message</p>
-    <button type="button" @onclick="OnClose">OK</button>
+    <form method="dialog"><button type="submit" autofocus>OK</button></form>
 </dialog>
 
 @code {

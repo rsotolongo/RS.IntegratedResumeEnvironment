@@ -22,7 +22,7 @@ internal static class DialogFactory
         dialog.Panel.AttachScroll(text);
         foreach (DialogAction action in actions)
         {
-            dialog.AddButton(CreateButton(action.Label, action.Run, dialog, closeAfter: false, isDefault: false), isDefault: false);
+            dialog.AddButton(CreateButton(action.Label, action.Run, dialog, action.CloseAfter, isDefault: false), isDefault: false);
         }
 
         dialog.AddButton(CreateButton("_Close", static () => { }, dialog, closeAfter: true, isDefault: true), isDefault: true);

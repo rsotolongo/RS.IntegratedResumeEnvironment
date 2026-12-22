@@ -30,7 +30,7 @@ internal sealed class WorkspaceController
         _app = app;
         _sender = sender;
         _work = work;
-        Window = new MainWindow(new MainWindowActions(OpenFolder, CloseFolder, Exit, Run, FocusTerminal, DarkTheme, LightTheme, English, Spanish, About, Links));
+        Window = new MainWindow(new MainWindowActions(OpenFolder, CloseFolder, Exit, Run, FocusTerminal, DarkTheme, LightTheme, About, Links));
         _screens = new ResultScreenPresenter(app, sender, work, downloadsDirectory);
         Window.Explorer.FileSelected += OnFileSelected;
         Window.Terminal.CommandEntered += OnCommandEntered;
@@ -47,11 +47,6 @@ internal sealed class WorkspaceController
 
         _app.Keyboard.KeyDown += OnKeyDown;
         _work.Start(LoadApplicationsAsync);
-    }
-
-    private static string DescribeLanguage(Locale locale)
-    {
-        return locale is Locale.Es ? "ES" : "EN";
     }
 
     private static string DescribeOrigin(DataOrigin? origin)
@@ -102,7 +97,7 @@ internal sealed class WorkspaceController
     private void RefreshStatus()
     {
         string folder = _open is null ? "no folder" : _open.Entry.Name;
-        Window.SetStatus($"{DescribeOrigin(_origin)} | {DescribeLanguage(_screens.Locale)} | {folder}");
+        Window.SetStatus($"{DescribeOrigin(_origin)} | {folder}");
     }
 
     private void OpenFolder()
@@ -174,18 +169,6 @@ internal sealed class WorkspaceController
     {
         _screens.Dark = false;
         Window.ApplyTheme(dark: false);
-    }
-
-    private void English()
-    {
-        _screens.Locale = Locale.En;
-        RefreshStatus();
-    }
-
-    private void Spanish()
-    {
-        _screens.Locale = Locale.Es;
-        RefreshStatus();
     }
 
     private void About()

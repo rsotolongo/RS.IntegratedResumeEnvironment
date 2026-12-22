@@ -8,7 +8,5 @@ internal sealed record MainWindowActions(
     Action FocusTerminal,
     Action DarkTheme,
     Action LightTheme,
-    Action English,
-    Action Spanish,
     Action About,
     Action Links);

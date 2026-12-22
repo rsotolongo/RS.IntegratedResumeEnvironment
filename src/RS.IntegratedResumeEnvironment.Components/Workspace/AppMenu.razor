@@ -17,9 +17,6 @@
             }
         }
         <button type="button" @onclick="() => Choose(Workspace.Close)">Close Folder</button>
-        <h2>Language</h2>
-        <button type="button" aria-pressed="@Pressed(Workspace.Locale is Locale.En)" @onclick="() => Choose(() => Workspace.SetLocale(Locale.En))">English</button>
-        <button type="button" aria-pressed="@Pressed(Workspace.Locale is Locale.Es)" @onclick="() => Choose(() => Workspace.SetLocale(Locale.Es))">Spanish</button>
         <h2>View</h2>
         <button type="button" aria-pressed="@Pressed(Workspace.Dark)" @onclick="() => Choose(() => Workspace.SetDark(true))">Dark theme</button>
         <button type="button" aria-pressed="@Pressed(!Workspace.Dark)" @onclick="() => Choose(() => Workspace.SetDark(false))">Light theme</button>
@@ -77,7 +74,6 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
-    // The menu is painted above the result screen but belongs to the inert page behind it.
     private void HideForResult(object? sender, ResultRequestedEventArgs args)
     {
         Hide();

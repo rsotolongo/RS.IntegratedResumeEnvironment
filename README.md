@@ -30,7 +30,7 @@ Image files (`.ico`, `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`) open as A
 
 Terminal commands are only the recorded ones of the open application plus `help` and `clear`. When a command's `instructions` array contains `"showOutputDialog = true"`, the console opens a native result screen after replaying the recorded output. The console selects the screen by the enclosing `application` value. The application-level `outputDialog` string is preserved for the Vue app, where it supplies the component name and props.
 
-To try it, open Business Card with `F3` and enter `npm run dev` in the terminal. The Business Card dialog opens after the last output line. The Language menu switches the profile between English and Spanish.
+To try it, open Business Card with `F3` and enter `npm run dev` in the terminal. The Business Card dialog opens after the last output line. The UI is in English. Short Bio and Full Bio offer a language selector inside their result dialogs when the application declares multiple languages.
 
 Business Card offers JPG, PNG and VCF. Short Bio and Full Bio offer PDF, DOCX, JSON, Markdown and XML. Each dialog reads its download formats from `terminalCommands.json`. Files go to `~/Downloads` by default. Set `Downloads:Directory` in `appsettings.json` or set the `Downloads__Directory` environment variable to choose a different directory. Filenames follow the web app, for example `Ricardo-Sotolongo-business-card.png` and `Ricardo-Sotolongo-short-bio-en.pdf`. On Linux, image and PDF exports use system fonts through Fontconfig.
 
@@ -38,7 +38,7 @@ The status line shows `Live` when the data came from the APIs and `Offline (loca
 
 ## Android
 
-`src/RS.IntegratedResumeEnvironment.Android` is a MAUI Blazor Hybrid app (Android 7.0, API 24, or later) over the same application layer. It has the folder list, file tree, code viewer, terminal, the five result screens (Business Card, Short Bio, Full Bio, Portfolio Landing, DevTools), English and Spanish, and dark and light themes. Downloads open the Android share sheet. It asks only for the Internet permission.
+`src/RS.IntegratedResumeEnvironment.Android` is a MAUI Blazor Hybrid app (Android 7.0, API 24, or later) over the same application layer. It has the folder list, file tree, code viewer, terminal, the five result screens (Business Card, Short Bio, Full Bio, Portfolio Landing, DevTools), and dark and light themes. Short Bio and Full Bio offer English and Spanish in their result dialogs. Downloads open the Android share sheet. It asks only for the Internet permission. The Borland-style interface uses the bundled Departure Mono font, with all three panes visible on tablets and a panel switcher on narrow screens.
 
 Prerequisites: the `maui-android` workload, the Android SDK (platform 36) and JDK 17 or 21.
 

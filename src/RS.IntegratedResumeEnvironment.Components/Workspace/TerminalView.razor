@@ -3,28 +3,34 @@
 @inject TerminalState Terminal
 @inject IJSRuntime Script
 
-<section class="terminal" aria-label="Terminal">
+<div class="terminal pane-body">
     <div role="log" aria-label="Output" @ref="_log">
         <StyledLines Lines="Terminal.Lines" />
     </div>
     @if (Workspace.OpenApplication is { } application)
     {
-        <div class="commands">
-            @foreach (string input in application.Script.Commands.Select(static command => command.Input).Append("help").Append("clear"))
-            {
-                <button type="button" @onclick="() => SubmitAsync(input)">@input</button>
-            }
-        </div>
-        <form @onsubmit="SubmitTypedAsync">
-            <input type="text" aria-label="Command" autocapitalize="off" autocomplete="off" spellcheck="false" @bind="_typed" />
+        <details class="command-list">
+            <summary>Commands</summary>
+            <div class="commands">
+                @foreach (string input in application.Script.Commands.Select(static command => command.Input).Append("help").Append("clear"))
+                {
+                    <button type="button" @onclick="() => SubmitAsync(input)">@input</button>
+                }
+            </div>
+        </details>
+        <form @onsubmit="SubmitTypedAsync" @onsubmit:preventDefault>
+            <span aria-hidden="true">&gt;</span>
+            <input type="text" aria-label="Command" enterkeyhint="send" autocapitalize="off" autocomplete="off" spellcheck="false" @bind="_typed" @bind:event="oninput" />
+            <button type="submit">Enter</button>
         </form>
     }
-</section>
+</div>
 
 @code {
     private string _typed = string.Empty;
     private ElementReference _log;
     private int _scrolledLines;
+    private WorkspaceTab _previousTab;
 
     /// <inheritdoc />
     public void Dispose()
@@ -41,8 +47,9 @@
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender || Terminal.Lines.Count != _scrolledLines)
+        if (firstRender || Terminal.Lines.Count != _scrolledLines || Workspace.Tab != _previousTab)
         {
+            _previousTab = Workspace.Tab;
             _scrolledLines = Terminal.Lines.Count;
             await Script.InvokeVoidAsync("resume.scrollToEnd", _log);
         }

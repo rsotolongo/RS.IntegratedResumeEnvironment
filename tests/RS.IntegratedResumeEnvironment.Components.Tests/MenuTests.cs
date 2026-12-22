@@ -5,7 +5,6 @@ using NSubstitute;
 using RS.IntegratedResumeEnvironment.Components.Platform;
 using RS.IntegratedResumeEnvironment.Components.State;
 using RS.IntegratedResumeEnvironment.Components.Workspace;
-using RS.IntegratedResumeEnvironment.Domain.Sources;
 using Xunit;
 
 namespace RS.IntegratedResumeEnvironment.Components.Tests;
@@ -16,18 +15,19 @@ namespace RS.IntegratedResumeEnvironment.Components.Tests;
 public sealed class MenuTests
 {
     /// <summary>
-    /// The language menu switches the profile language.
+    /// The workspace menu has no language switch.
     /// </summary>
     /// <returns>The task.</returns>
     [Fact]
-    public async Task SpanishSetsLocaleAsync()
+    public async Task MenuOffersNoLanguageSelectionAsync()
     {
         BunitContext context = Fixture.Create();
         await using (context.ConfigureAwait(true))
         {
-            await ChooseAsync(context, "Spanish").ConfigureAwait(true);
+            IRenderedComponent<AppMenu> menu = context.Render<AppMenu>();
+            await menu.Find(".menu-toggle").ClickAsync(new()).ConfigureAwait(true);
 
-            context.Services.GetRequiredService<WorkspaceState>().Locale.Should().Be(Locale.Es);
+            menu.Find(".menu").TextContent.Should().NotContain("Language").And.NotContain("Spanish");
         }
     }
 

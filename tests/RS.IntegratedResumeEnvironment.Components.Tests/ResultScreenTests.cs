@@ -93,6 +93,34 @@ public sealed class ResultScreenTests
     }
 
     /// <summary>
+    /// Bio dialogs reload and export the selected language.
+    /// </summary>
+    /// <param name="application">The bio application.</param>
+    /// <param name="name">The export filename fragment.</param>
+    /// <returns>The task.</returns>
+    [Theory]
+    [InlineData("ShortBio", "short-bio-es.json")]
+    [InlineData("FullBio", "full-bio-es.json")]
+    public async Task BioLanguageChangesContentAndDownloadAsync(string application, string name)
+    {
+        IProfileSource profiles = await ProfilesAsync().ConfigureAwait(true);
+        IFileSharer sharer = Substitute.For<IFileSharer>();
+        BunitContext context = Fixture.Create(configure: services => services.AddSingleton(profiles).AddSingleton(sharer));
+        await using (context.ConfigureAwait(true))
+        {
+            ApplicationScript script = new(application, application, []) { DownloadFormats = ["json"], Locales = [Locale.En, Locale.Es] };
+            IRenderedComponent<ResultScreen> screen = context.Render<ResultScreen>(parameters => parameters.Add(static view => view.Script, script));
+            await screen.Find(".bio-language select").ChangeAsync(nameof(Locale.Es)).ConfigureAwait(true);
+
+            await screen.WaitForAssertionAsync(() => screen.FindAll(".bio h4").Select(static heading => heading.TextContent).Should().Contain("Experiencia")).ConfigureAwait(true);
+            await screen.Find(".downloads button").ClickAsync(new()).ConfigureAwait(true);
+
+            await screen.WaitForAssertionAsync(() => sharer.Received(1).ShareAsync(
+                Arg.Is<string>(path => path.EndsWith(name, StringComparison.Ordinal)), Arg.Any<CancellationToken>())).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
     /// A download that cannot be written is reported and not shared.
     /// </summary>
     /// <returns>The task.</returns>
@@ -178,7 +206,8 @@ public sealed class ResultScreenTests
 
             await app.Find("button.run").ClickAsync(new()).ConfigureAwait(true);
             await app.WaitForElementAsync(".screen", TimeSpan.FromSeconds(5)).ConfigureAwait(true);
-            app.Find("main").Closest("[inert]").Should().NotBeNull("TalkBack must not reach the page behind the screen");
+            app.Find("dialog.screen").GetAttribute("aria-labelledby").Should().Be("screen-title");
+            context.JSInterop.VerifyInvoke("resume.showModal");
             await app.InvokeAsync(() => context.Services.GetRequiredService<BackNavigation>().TryGoBack()).ConfigureAwait(true);
 
             await app.WaitForAssertionAsync(() => app.FindAll(".screen").Should().BeEmpty()).ConfigureAwait(true);

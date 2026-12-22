@@ -1,12 +1,25 @@
 @using RS.IntegratedResumeEnvironment.Application.Features.Bio
 @using RS.IntegratedResumeEnvironment.Application.Features.Export
 @inject ISender Sender
-@inject WorkspaceState Workspace
 @inject ExportDirectory Exports
+
+@if (Locales.Count > 1)
+{
+    <label class="bio-language">
+        Language
+        <select value="@_locale" @onchange="ChangeLanguageAsync" disabled="@(_bio is null && _error is null)">
+            @foreach (Locale locale in Locales)
+            {
+                <option value="@locale">@(locale is Locale.Es ? "Spanish" : "English")</option>
+            }
+        </select>
+    </label>
+}
 
 @if (_bio is not null)
 {
-    <Downloads Formats="_formats" Save="SaveAsync" />
+    Locale locale = _locale;
+    <Downloads @key="locale" Formats="_formats" Save="format => SaveAsync(format, locale)" />
     <article class="bio">
         <h3>@_bio.Title</h3>
         <p>@_bio.Subtitle</p>
@@ -49,21 +62,41 @@ else
     [EditorRequired]
     public required IReadOnlyList<string> Formats { get; set; }
 
+    /// <summary>
+    /// Gets or sets the languages recorded for the application.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<Locale> Locales { get; set; } = [];
+
     private BioKind Kind => Full ? BioKind.Full : BioKind.Short;
 
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
     {
-        _locale = Workspace.Locale;
         _formats = [.. Formats.Where(static format => ExportFormatNames.Parse(format) is not null)];
-        var result = await Sender.SendAsync(new GetBioQuery(_locale, Kind), CancellationToken.None);
+        await LoadBioAsync(Locales is [var first, ..] ? first : Locale.En);
+    }
+
+    private async Task ChangeLanguageAsync(ChangeEventArgs args)
+    {
+        if (Enum.TryParse(args.Value?.ToString(), out Locale locale) && Locales.Contains(locale) && locale != _locale)
+        {
+            await LoadBioAsync(locale);
+        }
+    }
+
+    private async Task LoadBioAsync(Locale locale)
+    {
+        _locale = locale;
+        (_bio, _error) = (null, null);
+        var result = await Sender.SendAsync(new GetBioQuery(locale, Kind), CancellationToken.None);
         (_bio, _error) = result.IsSuccess ? (result.Value.Value, null) : (default(BioDocument), result.Error.Description);
     }
 
-    private async Task<(string? Path, string? Error)> SaveAsync(string format)
+    private async Task<(string? Path, string? Error)> SaveAsync(string format, Locale locale)
     {
         ExportFormat selected = ExportFormatNames.Parse(format)!.Value;
-        var result = await Sender.SendAsync(new ExportBioCommand(_locale, Kind, selected, Exports.Path), CancellationToken.None);
+        var result = await Sender.SendAsync(new ExportBioCommand(locale, Kind, selected, Exports.Path), CancellationToken.None);
         return result.IsSuccess ? (result.Value, null) : (null, result.Error.Description);
     }
 }

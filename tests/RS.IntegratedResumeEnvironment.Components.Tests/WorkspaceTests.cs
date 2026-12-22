@@ -86,7 +86,7 @@ public sealed class WorkspaceTests
             await ClickAsync(app, ".tree button", "Program.cs").ConfigureAwait(true);
 
             await app.WaitForAssertionAsync(() => app.FindAll(".code .span-keyword").Should().NotBeEmpty()).ConfigureAwait(true);
-            app.Find("[role=tab][aria-selected=true]").TextContent.Trim().Should().Be("Editor");
+            app.Find(".panel-switcher button[aria-pressed=true]").TextContent.Trim().Should().Be("Editor");
         }
     }
 

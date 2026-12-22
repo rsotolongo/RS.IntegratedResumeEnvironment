@@ -30,8 +30,6 @@ internal sealed class WorkspaceState(ISender sender, TerminalState terminal)
 
     public ISet<FolderNode> ExpandedFolders { get; } = new HashSet<FolderNode>(ReferenceEqualityComparer.Instance);
 
-    public Locale Locale { get; private set; } = Locale.En;
-
     public bool Dark { get; private set; } = true;
 
     public async Task LoadAsync(CancellationToken ct)
@@ -82,12 +80,6 @@ internal sealed class WorkspaceState(ISender sender, TerminalState terminal)
     public void Select(WorkspaceTab tab)
     {
         Tab = tab;
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
-
-    public void SetLocale(Locale locale)
-    {
-        Locale = locale;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

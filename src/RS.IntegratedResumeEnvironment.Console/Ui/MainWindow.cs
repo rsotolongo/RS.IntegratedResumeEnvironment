@@ -144,7 +144,6 @@ internal sealed class MainWindow : Window
                 Item("_Terminal", "Focus the terminal", actions.FocusTerminal),
                 Item("_Dark theme", "Borland blue", actions.DarkTheme),
                 Item("_Light theme", "High contrast light", actions.LightTheme)),
-            Top("_Language", Item("_English", "English profile", actions.English), Item("_Spanish", "Perfil en español", actions.Spanish)),
             Top("_Help", Item("_About", "About this program", actions.About), Item("_Links", "Blog, GitHub and LinkedIn", actions.Links)),
         ])
         {

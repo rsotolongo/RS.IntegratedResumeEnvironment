@@ -1,4 +1,5 @@
 using System.Text.Json;
+using RS.IntegratedResumeEnvironment.Domain.Sources;
 using RS.IntegratedResumeEnvironment.Domain.Terminal;
 
 namespace RS.IntegratedResumeEnvironment.Infrastructure.Parsing;
@@ -21,10 +22,37 @@ internal static class CommandScriptParser
             IReadOnlyList<string> formats = item.TryGetProperty("downloadFormats", out JsonElement downloads)
                 ? [.. downloads.EnumerateArray().Select(static format => format.GetString() ?? string.Empty)]
                 : [];
-            result.Add(new ApplicationScript(Text(item, "application"), Text(item, "name"), commands) { DownloadFormats = formats });
+            result.Add(new ApplicationScript(Text(item, "application"), Text(item, "name"), commands)
+            {
+                DownloadFormats = formats,
+                Locales = ParseLocales(item),
+            });
         }
 
         return result;
+    }
+
+    private static List<Locale> ParseLocales(JsonElement application)
+    {
+        List<Locale> locales = [];
+        if (application.TryGetProperty("locales", out JsonElement values))
+        {
+            foreach (JsonElement value in values.EnumerateArray())
+            {
+                Locale? locale = value.GetString() switch
+                {
+                    "en" => Locale.En,
+                    "es" => Locale.Es,
+                    _ => null,
+                };
+                if (locale is { } supported && !locales.Contains(supported))
+                {
+                    locales.Add(supported);
+                }
+            }
+        }
+
+        return locales;
     }
 
     private static CommandScript ParseCommand(JsonElement command)

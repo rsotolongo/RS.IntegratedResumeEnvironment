@@ -140,8 +140,8 @@ public sealed class ReviewFixTests
         {
             IRenderedComponent<ResultScreen> screen = context.Render<ResultScreen>(static parameters => parameters.Add(static s => s.Script, new ApplicationScript("Mystery", "Mystery", [])));
 
-            context.JSInterop.VerifyFocusAsyncInvoke();
-            screen.Find("h2").GetAttribute("tabindex").Should().Be("-1");
+            context.JSInterop.VerifyInvoke("resume.showModal");
+            screen.Find("dialog button[autofocus]").TextContent.Should().Be("Close");
         }
     }
 }

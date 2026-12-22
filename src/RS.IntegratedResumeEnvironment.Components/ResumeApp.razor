@@ -8,7 +8,7 @@
     {
         <ResultScreen Script="_result" OnClose="CloseResult" />
     }
-    <div class="page" inert="@(_result is not null)">
+    <div class="page">
         <header class="bar">
             <AppMenu />
             <h1>@(Workspace.OpenApplication?.Script.Name ?? "Integrated Resume Environment")</h1>
@@ -24,26 +24,30 @@
             }
             else
             {
-                @switch (Workspace.Tab)
-                {
-                    case WorkspaceTab.Files:
-                        <FileTree @key="Workspace.OpenApplication.Entry.Root" Folder="Workspace.OpenApplication.Entry.Root" />
-                        break;
-                    case WorkspaceTab.Editor:
+                <div class="workspace" data-panel="@Workspace.Tab">
+                    <section class="pane files-pane" aria-labelledby="files-title" id="panel-Files">
+                        <h2 id="files-title">Explorer</h2>
+                        <div class="pane-body">
+                            <FileTree @key="Workspace.OpenApplication.Entry.Root" Folder="Workspace.OpenApplication.Entry.Root" />
+                        </div>
+                    </section>
+                    <section class="pane editor-pane" aria-labelledby="editor-title" id="panel-Editor">
+                        <h2 id="editor-title">@(Workspace.FileName ?? "Editor")</h2>
                         <CodeView />
-                        break;
-                    case WorkspaceTab.Terminal:
-                        <TerminalView />
-                        break;
-                }
+                    </section>
+                    <section class="pane terminal-pane" aria-labelledby="terminal-title" id="panel-Terminal">
+                        <h2 id="terminal-title">Terminal</h2>
+                        <TerminalView @key="Workspace.OpenApplication" />
+                    </section>
+                </div>
             }
         </main>
         @if (Workspace.OpenApplication is not null)
         {
-            <nav class="tabs" role="tablist" aria-label="Panels">
+            <nav class="tabs panel-switcher" aria-label="Panels">
                 @foreach (WorkspaceTab tab in Enum.GetValues<WorkspaceTab>())
                 {
-                    <button type="button" role="tab" aria-selected="@(Workspace.Tab == tab ? "true" : "false")" @onclick="() => Workspace.Select(tab)">@tab</button>
+                    <button type="button" aria-controls="@($"panel-{tab}")" aria-pressed="@(Workspace.Tab == tab ? "true" : "false")" @onclick="() => Workspace.Select(tab)">@tab</button>
                 }
             </nav>
         }
@@ -59,7 +63,7 @@
     private readonly CancellationTokenSource _cancellation = new();
     private ApplicationScript? _result;
 
-    private string Status => $"{Origin} | {(Workspace.Locale is Locale.Es ? "ES" : "EN")} | {Workspace.OpenApplication?.Entry.Name ?? "no folder"}";
+    private string Status => $"{Origin} | {Workspace.OpenApplication?.Entry.Name ?? "no folder"}";
 
     private string Origin => Workspace.Origin switch
     {

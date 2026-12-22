@@ -1,8 +1,16 @@
+@font-face {
+  font-family: "Departure Mono";
+  src: url("fonts/DepartureMono.woff2") format("woff2");
+  font-display: swap;
+}
+
 .theme-dark {
+  --frame: #ffffff;
+  --desktop: #181860;
   --focus: #ffff55;
   --focus-control: #000000;
   --bg-main: #0000aa;
-  --fg-main: #aaaaaa;
+  --fg-main: #dddddd;
   --fg-keyword: #ffffff;
   --fg-comment: #55ffff;
   --fg-stringliteral: #55ffff;
@@ -33,6 +41,8 @@
 }
 
 .theme-light {
+  --frame: #0000aa;
+  --desktop: #d0d0d0;
   --focus: #0000aa;
   --focus-control: #0000aa;
   --bg-main: #ffffff;
@@ -66,89 +76,375 @@
   background: var(--bg-main);
 }
 
-.resume {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-
-.resume main {
-  flex: 1;
-  overflow: auto;
-}
-
-.lines {
-  overflow-x: auto;
+body {
   margin: 0;
+  font: 1.03125rem/1.4 "Departure Mono", monospace;
+  font-synthesis: none;
 }
 
-.tabs {
+@media (max-resolution: 1.25dppx) {
+  body {
+    font-size: 1.375rem;
+  }
+}
+
+.page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  block-size: 100vh;
+  block-size: 100dvh;
+  background: var(--desktop);
+}
+
+.bar, .tabs, .status {
+  color: var(--fg-bar);
+  background: var(--bg-bar);
+}
+
+.bar, .tabs {
   display: flex;
+  align-items: center;
+}
+
+.bar {
+  gap: .5rem;
+  padding-inline: .375rem;
+}
+
+.bar :is(h1, h2) {
+  flex: 1;
+  min-inline-size: 0;
+  margin: .25rem 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.resume button, .resume input, .resume select, .resume textarea {
+  box-sizing: border-box;
+  min-block-size: 48px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  padding: .375rem .625rem;
+  color: var(--fg-button);
+  background: var(--bg-button);
+  font: inherit;
+}
+
+.resume button {
+  min-inline-size: 48px;
+  overflow-wrap: anywhere;
+}
+
+.resume :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.resume :is(button, select, input, textarea):focus-visible {
+  outline-color: var(--focus-control);
+}
+
+.resume button:disabled {
+  opacity: .65;
+}
+
+.bar button, .tabs button {
+  border: 0;
+  color: var(--fg-bar);
+  background: var(--bg-bar);
 }
 
 .tabs button {
   flex: 1;
 }
 
-.resume button {
-  min-height: 48px;
-  min-width: 48px;
+.tabs :is([aria-pressed="true"], [aria-selected="true"]), .menu [aria-pressed="true"] {
+  color: var(--fg-button);
+  background: var(--bg-button);
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
-.tree,
-.open-folder ul {
-  list-style: none;
-  margin: 0;
-  padding-left: 1rem;
-}
-
-.screen {
-  position: fixed;
-  inset: 0;
-  overflow: auto;
-  background: var(--bg-main);
-  z-index: 1;
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.card {
-  overflow-x: auto;
-}
-
-.portfolio {
-  list-style: none;
-  padding: 0;
-}
-
-.portfolio button {
-  display: block;
-  width: 100%;
-  text-align: left;
+.status {
+  padding: .2rem .5rem;
+  border-block-start: 1px solid var(--fg-bar);
+  font-size: .875rem;
   overflow-wrap: anywhere;
 }
 
-.skills,
-.commands {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
+.page main {
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: .375rem;
 }
 
-.resume label,
-.resume textarea,
-.resume select {
+.workspace {
+  display: grid;
+  min-block-size: 0;
+  gap: .375rem;
+}
+
+.pane, .open-folder {
+  min-inline-size: 0;
+  min-block-size: 0;
+  border: 3px double var(--frame);
+  background: var(--bg-main);
+}
+
+.pane {
+  display: none;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.workspace[data-panel="Files"] .files-pane,
+.workspace[data-panel="Editor"] .editor-pane,
+.workspace[data-panel="Terminal"] .terminal-pane {
+  display: grid;
+}
+
+.pane > h2, .open-folder > h2 {
+  margin: 0;
+  border-block-end: 1px solid var(--frame);
+  padding: .125rem .5rem;
+  color: var(--fg-heading);
+  font: inherit;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.pane-body, .open-folder, .menu, dialog[open] {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.code, .terminal [role="log"] {
+  padding: .375rem .5rem;
+}
+
+.lines, .resume pre {
+  margin: 0;
+  overflow: auto;
+  font: inherit;
+  font-variant-ligatures: none;
+}
+
+.terminal {
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal [role="log"] {
+  flex: 1;
+  min-block-size: 2rem;
+  overflow: auto;
+}
+
+.terminal .lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal form {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  padding-inline-start: .5rem;
+  border-block-start: 1px solid var(--frame);
+}
+
+.terminal form > span {
+  color: var(--fg-heading);
+}
+
+.terminal input {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--fg-bold);
+  background: var(--bg-main);
+}
+
+.terminal input:focus-visible {
+  outline-color: var(--focus);
+}
+
+.command-list {
+  flex-shrink: 0;
+  max-block-size: 40%;
+  border-block-start: 1px solid var(--frame);
+  overflow: auto;
+}
+
+.command-list summary {
+  box-sizing: border-box;
+  min-block-size: 48px;
+  padding: .75rem .5rem;
+  cursor: pointer;
+}
+
+.commands, .downloads, .skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+.command-list .commands {
+  padding: 0 .375rem .375rem;
+}
+
+.tree, .open-folder ul, .portfolio {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tree .tree {
+  padding-inline-start: .625rem;
+  border-inline-start: 1px solid var(--fg-dim);
+}
+
+.tree button, .open-folder button, .portfolio button {
+  inline-size: 100%;
+  text-align: start;
+}
+
+.tree button, .open-folder button {
+  border: 0;
+  border-block-end: 1px solid var(--fg-dim);
+  color: var(--fg-main);
+  background: var(--bg-main);
+}
+
+.tree button:focus-visible, .open-folder button:focus-visible {
+  outline-color: var(--focus);
+}
+
+.tree button[aria-expanded] {
+  color: var(--fg-heading);
+}
+
+.menu {
+  position: absolute;
+  inset-block-start: 48px;
+  inset-inline-start: .375rem;
+  z-index: 1;
+  display: grid;
+  inline-size: min(25rem, calc(100% - .75rem));
+  max-block-size: calc(100% - 54px);
+  border: 3px double var(--fg-bar);
+  box-shadow: .375rem .375rem #0009;
+  color: var(--fg-bar);
+  background: var(--bg-bar);
+}
+
+.menu h2 {
+  margin: 0;
+  padding: .375rem .5rem;
+  border-block-end: 1px solid;
+  font-size: 1rem;
+}
+
+.menu button {
+  text-align: start;
+}
+
+.screen, .alert {
+  box-sizing: border-box;
+  padding: 0;
+  border: 4px double var(--frame);
+  box-shadow: .5rem .5rem #000a;
+  color: var(--fg-main);
+  background: var(--bg-main);
+}
+
+.screen {
+  inline-size: min(62rem, calc(100% - 1rem));
+  max-block-size: calc(100% - 1rem);
+}
+
+.screen .bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.screen > :not(.bar) {
+  margin: .625rem;
+}
+
+.alert {
+  max-inline-size: min(30rem, calc(100% - 1rem));
+  padding: .625rem;
+  white-space: pre-wrap;
+}
+
+.alert h2 {
+  margin-block: 0 .5rem;
+  font-size: 1rem;
+}
+
+dialog::backdrop {
+  background: #0008;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.bio, .tool-result {
+  overflow-wrap: anywhere;
+}
+
+.bio h3, .bio h3 + p {
+  color: var(--fg-yellow);
+}
+
+.bio h4 {
+  border-block-end: 1px solid var(--fg-dim);
+  color: var(--fg-cyan);
+  text-transform: uppercase;
+}
+
+.portfolio :is(span, small), .screen :is(textarea, select) {
   display: block;
-  width: 100%;
+}
+
+.screen :is(textarea, select) {
+  inline-size: 100%;
+}
+
+.bio-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.screen .bio-language select {
+  inline-size: auto;
+}
+
+.skills {
+  max-block-size: 35vh;
+  overflow: auto;
 }
 
 .tool-result {
   white-space: pre-wrap;
+}
+
+@media (min-width: 48rem) {
+  .workspace {
+    grid-template: "files editor" minmax(0, 3fr)
+                   "files terminal" minmax(0, 2fr) / minmax(12rem, 1fr) minmax(0, 3fr);
+  }
+
+  .workspace .pane {
+    display: grid;
+  }
+
+  .files-pane { grid-area: files; }
+  .editor-pane { grid-area: editor; }
+  .terminal-pane { grid-area: terminal; }
+  .panel-switcher { display: none; }
 }
 
 .span-keyword {
@@ -225,149 +521,4 @@
 .back-blue {
   color: var(--fg-back-blue);
   background: var(--bg-back-blue);
-}
-
-body {
-  margin: 0;
-  font-family: monospace;
-}
-
-.bar,
-.tabs,
-.status {
-  color: var(--fg-bar);
-  background: var(--bg-bar);
-}
-
-.bar h1,
-.bar h2 {
-  flex: 1;
-  font-size: 1.1rem;
-}
-
-.status {
-  padding: 0.25rem 0.5rem;
-}
-
-.resume button,
-.resume select,
-.resume input,
-.resume textarea {
-  font: inherit;
-  min-height: 48px;
-  color: var(--fg-button);
-  background: var(--bg-button);
-  border: 1px solid currentColor;
-}
-
-.resume :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: -3px;
-}
-
-.tabs [aria-selected="true"],
-.menu [aria-pressed="true"] {
-  font-weight: bold;
-  text-decoration: underline;
-}
-
-.menu {
-  position: fixed;
-  inset: 4rem 0 0 0;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  background: var(--bg-main);
-  z-index: 2;
-}
-
-.terminal input {
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.alert {
-  max-width: 90vw;
-  color: var(--fg-bar);
-  background: var(--bg-bar);
-  white-space: pre-wrap;
-}
-
-.open-folder ul {
-  list-style: none;
-  padding: 0 0.5rem;
-}
-
-.open-folder button {
-  width: 100%;
-  text-align: left;
-}
-
-.page {
-  display: contents;
-}
-
-.screen > :not(.bar),
-.screen .bar h2 {
-  margin-left: 0.5rem;
-  margin-right: 0.5rem;
-}
-
-.menu {
-  color: var(--fg-main);
-}
-
-.portfolio span,
-.portfolio small {
-  display: block;
-}
-
-.skills {
-  max-height: 35vh;
-  overflow: auto;
-}
-
-.resume select,
-.resume textarea {
-  box-sizing: border-box;
-}
-
-.screen label {
-  width: auto;
-}
-
-.resume button {
-  overflow-wrap: anywhere;
-}
-
-.resume button:focus-visible,
-.resume select:focus-visible,
-.resume input:focus-visible,
-.resume textarea:focus-visible,
-.resume .bar :focus-visible {
-  outline-color: var(--focus-control);
-}
-
-.terminal {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.terminal [role="log"] {
-  flex: 1;
-  min-height: 30%;
-  overflow: auto;
-}
-
-.terminal .lines {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.terminal .commands {
-  max-height: 35%;
-  overflow: auto;
 }

@@ -17,8 +17,6 @@ internal sealed class ResultScreenPresenter(IApplication app, ISender sender, Ba
 {
     private const int _bioWidth = 90;
 
-    public Locale Locale { get; set; } = Locale.En;
-
     public bool Dark { get; set; } = true;
 
     public void Show(ApplicationScript script)
@@ -36,8 +34,8 @@ internal sealed class ResultScreenPresenter(IApplication app, ISender sender, Ba
         Task shown = script.Application switch
         {
             "BusinessCard" => ShowBusinessCardAsync(script.DownloadFormats, ct),
-            "ShortBio" => ShowBioAsync(BioKind.Short, "Short Bio", script.DownloadFormats, ct),
-            "FullBio" => ShowBioAsync(BioKind.Full, "Full Bio", script.DownloadFormats, ct),
+            "ShortBio" => ShowBioAsync(BioKind.Short, "Short Bio", script, ct),
+            "FullBio" => ShowBioAsync(BioKind.Full, "Full Bio", script, ct),
             "PortfolioLanding" => ShowPortfolioAsync(ct),
             "DevTools" => ShowDevToolsAsync(ct),
             _ => OnUiAsync(() => DialogFactory.ShowMessage(app, script.Application, "This tool is not available in the console yet."), ct),
@@ -47,7 +45,7 @@ internal sealed class ResultScreenPresenter(IApplication app, ISender sender, Ba
 
     private async Task ShowBusinessCardAsync(IReadOnlyList<string> formats, CancellationToken ct)
     {
-        Result<Sourced<BusinessCard>, Error> card = await sender.SendAsync(new GetBusinessCardQuery(Locale), ct).ConfigureAwait(false);
+        Result<Sourced<BusinessCard>, Error> card = await sender.SendAsync(new GetBusinessCardQuery(Locale.En), ct).ConfigureAwait(false);
         IEnumerable<DialogAction> downloads = card.IsSuccess
             ? formats.Where(static format => format is "jpg" or "png" or "vcf")
                 .Select(format => DownloadAction(format, token => sender.SendAsync(new ExportBusinessCardCommand(card.Value.Value, format, downloadsDirectory), token)))
@@ -55,24 +53,43 @@ internal sealed class ResultScreenPresenter(IApplication app, ISender sender, Ba
         await PresentAsync("Business Card", card.IsSuccess ? BusinessCardScreen.Render(card.Value.Value) : ErrorLines(card.Error), [.. downloads], ct).ConfigureAwait(false);
     }
 
-    private async Task ShowBioAsync(BioKind kind, string title, IReadOnlyList<string> formats, CancellationToken ct)
+    private async Task ShowBioAsync(BioKind kind, string title, ApplicationScript script, CancellationToken ct)
     {
-        Locale locale = Locale;
-        Result<Sourced<BioDocument>, Error> bio = await sender.SendAsync(new GetBioQuery(locale, kind), ct).ConfigureAwait(false);
-        List<DialogAction> downloads = [];
-        if (bio.IsSuccess)
+        Locale locale = script.Locales is [var first, ..] ? first : Locale.En;
+        Locale? selected;
+        do
         {
-            foreach (string name in formats)
+            Locale displayed = locale;
+            selected = null;
+            Result<Sourced<BioDocument>, Error> bio = await sender.SendAsync(new GetBioQuery(displayed, kind), ct).ConfigureAwait(false);
+            List<DialogAction> actions = bio.IsSuccess ? BioDownloads(script.DownloadFormats, kind, displayed) : [];
+            foreach (Locale option in script.Locales.Where(option => option != displayed))
             {
-                ExportFormat? format = ExportFormatNames.Parse(name);
-                if (format is { } selected)
-                {
-                    downloads.Add(DownloadAction(name, token => sender.SendAsync(new ExportBioCommand(locale, kind, selected, downloadsDirectory), token)));
-                }
+                actions.Add(new DialogAction(option is Locale.Es ? "_Spanish" : "_English", () => selected = option, CloseAfter: true));
+            }
+
+            List<StyledLine> lines = bio.IsSuccess ? BioScreen.Render(bio.Value.Value, _bioWidth) : ErrorLines(bio.Error);
+            string scheme = Dark ? BorlandSchemes.Desktop : BorlandSchemes.LightDesktop;
+            Task dialog = Task.CompletedTask;
+            await OnUiAsync(() => dialog = DialogFactory.ShowTextAsync(app, title, lines, scheme, actions, ct), ct).ConfigureAwait(false);
+            await dialog.ConfigureAwait(false);
+            locale = selected.GetValueOrDefault();
+        }
+        while (selected is not null && !ct.IsCancellationRequested);
+    }
+
+    private List<DialogAction> BioDownloads(IReadOnlyList<string> formats, BioKind kind, Locale locale)
+    {
+        List<DialogAction> actions = [];
+        foreach (string name in formats)
+        {
+            if (ExportFormatNames.Parse(name) is { } format)
+            {
+                actions.Add(DownloadAction(name, token => sender.SendAsync(new ExportBioCommand(locale, kind, format, downloadsDirectory), token)));
             }
         }
 
-        await PresentAsync(title, bio.IsSuccess ? BioScreen.Render(bio.Value.Value, _bioWidth) : ErrorLines(bio.Error), downloads, ct).ConfigureAwait(false);
+        return actions;
     }
 
     private async Task ShowPortfolioAsync(CancellationToken ct)

@@ -1,7 +1,6 @@
 @using RS.IntegratedResumeEnvironment.Application.Features.Bio
 @using RS.IntegratedResumeEnvironment.Application.Features.Export
 @inject ISender Sender
-@inject WorkspaceState Workspace
 @inject ExportDirectory Exports
 
 @if (_card is not null)
@@ -36,7 +35,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         _formats = [.. Formats.Where(static format => format is "jpg" or "png" or "vcf")];
-        var result = await Sender.SendAsync(new GetBusinessCardQuery(Workspace.Locale), CancellationToken.None);
+        var result = await Sender.SendAsync(new GetBusinessCardQuery(Locale.En), CancellationToken.None);
         (_card, _error) = result.IsSuccess ? (result.Value.Value, null) : (default(BusinessCard), result.Error.Description);
     }
 
