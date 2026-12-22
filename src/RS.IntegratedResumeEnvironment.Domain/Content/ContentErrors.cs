@@ -26,4 +26,14 @@ public static class ContentErrors
     {
         return new Error("Content.FileNotFound", $"File '{path}' was not found.", ErrorType.NotFound);
     }
+
+    /// <summary>
+    /// Creates the error for image content that cannot be decoded.
+    /// </summary>
+    /// <param name="fileName">The file name.</param>
+    /// <returns>The error.</returns>
+    public static Error ImageNotDecodable(string fileName)
+    {
+        return new Error("Content.ImageNotDecodable", $"'{fileName}' is not a readable image.", ErrorType.Validation);
+    }
 }

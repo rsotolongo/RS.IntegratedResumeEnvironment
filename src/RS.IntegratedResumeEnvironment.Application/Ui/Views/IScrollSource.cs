@@ -1,3 +1,5 @@
+using System.Drawing;
+
 namespace RS.IntegratedResumeEnvironment.Application.Ui.Views;
 
 internal interface IScrollSource
@@ -5,6 +7,8 @@ internal interface IScrollSource
     event EventHandler? Scrolled;
 
     ScrollState State { get; }
+
+    Rectangle Frame { get; }
 
     void ScrollBy(int delta);
 

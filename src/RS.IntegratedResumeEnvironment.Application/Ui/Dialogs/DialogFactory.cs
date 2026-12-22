@@ -49,7 +49,7 @@ internal static class DialogFactory
     private static async Task<int?> PickCoreAsync(IApplication app, string title, IReadOnlyList<string> items, CancellationToken ct)
     {
         BorlandDialog dialog = new(title, Dim.Percent(50), Dim.Percent(60));
-        ListView list = new() { X = 0, Y = 0, Width = Dim.Fill(), Height = Dim.Fill(3), SchemeName = BorlandSchemes.List };
+        ScrollListView list = new() { X = 0, Y = 0, Width = Dim.Fill(), Height = Dim.Fill(3), SchemeName = BorlandSchemes.List };
         await list.SetSourceAsync(new ObservableCollection<string>(items)).ConfigureAwait(true);
         list.SelectedItem = 0;
         int? chosen = null;
@@ -61,8 +61,10 @@ internal static class DialogFactory
             dialog.RequestStop();
         };
         dialog.Panel.Body.Add(list);
+        dialog.Panel.AttachScroll(list);
         dialog.AddButton(CreateButton("_Open", () => chosen = current, dialog, closeAfter: true, isDefault: true), isDefault: true);
         dialog.AddButton(CreateButton("_Cancel", static () => { }, dialog, closeAfter: true, isDefault: false), isDefault: false);
+        dialog.Initialized += (_, _) => list.SetFocus();
         await RunAndDisposeAsync(app, dialog, ct).ConfigureAwait(false);
         return chosen;
     }

@@ -23,6 +23,7 @@ internal sealed class WorkspaceController
     private IReadOnlyList<OpenableApplication> _applications = [];
     private OpenableApplication? _open;
     private DataOrigin? _origin;
+    private int _fileRequest;
 
     public WorkspaceController(IApplication app, ISender sender, BackgroundWork work, string downloadsDirectory)
     {
@@ -130,6 +131,7 @@ internal sealed class WorkspaceController
     private void Open(OpenableApplication application)
     {
         _open = application;
+        _fileRequest++;
         Window.ShowPanels(visible: true);
         Window.Explorer.Load(application.Entry.Root);
         Window.Editor.Clear();
@@ -143,6 +145,7 @@ internal sealed class WorkspaceController
     private void CloseFolder()
     {
         _open = null;
+        _fileRequest++;
         Window.ShowPanels(visible: false);
         Window.Explorer.Clear();
         Window.Editor.Clear();
@@ -226,20 +229,29 @@ internal sealed class WorkspaceController
 
     private void OnFileSelected(object? sender, FileSelectedEventArgs args)
     {
-        _work.Start(ct => LoadFileAsync(args.File, ct));
+        int request = ++_fileRequest;
+        GetFileTextQuery query = new(args.File.Name, args.File.Lines, Window.Editor.TextWidth, Invert: !_screens.Dark);
+        _work.Start(ct => LoadFileAsync(query, request, ct));
     }
 
-    private async Task LoadFileAsync(Domain.Content.FileNode file, CancellationToken ct)
+    private async Task LoadFileAsync(GetFileTextQuery query, int request, CancellationToken ct)
     {
-        Result<FileText, Error> text = await _sender.SendAsync(new GetFileTextQuery(file.Name, file.Lines), ct).ConfigureAwait(false);
-        if (!text.IsSuccess)
+        Result<FileText, Error> text = await _sender.SendAsync(query, ct).ConfigureAwait(false);
+        List<StyledLine> lines = text.IsSuccess
+            ? [.. text.Value.Lines.Select(line => SyntaxHighlighter.Highlight(line, text.Value.Language))]
+            : [StyledLine.Of(text.Error.Description, SpanStyle.Red)];
+        await OnUiAsync(() => ShowFile(query.FileName, lines, request), ct).ConfigureAwait(false);
+    }
+
+    // A slow image must not replace a file selected after it.
+    private void ShowFile(string fileName, IReadOnlyList<StyledLine> lines, int request)
+    {
+        if (request != _fileRequest)
         {
             return;
         }
 
-        string language = text.Value.Language;
-        List<StyledLine> lines = [.. text.Value.Lines.Select(line => SyntaxHighlighter.Highlight(line, language))];
-        await OnUiAsync(() => Window.Editor.Show(file.Name, lines), ct).ConfigureAwait(false);
+        Window.Editor.Show(fileName, lines);
     }
 
     private void OnCommandEntered(object? sender, CommandEnteredEventArgs args)

@@ -11,6 +11,7 @@
     <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="ProQualEx.TextUtils" />
     <PackageReference Include="Terminal.Gui" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Hosting" />

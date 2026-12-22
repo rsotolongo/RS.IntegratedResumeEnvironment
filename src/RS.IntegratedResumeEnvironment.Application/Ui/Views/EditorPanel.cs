@@ -15,6 +15,8 @@ internal sealed class EditorPanel : BorlandFrame
         AttachScroll(Surface);
     }
 
+    public int TextWidth => Surface.Viewport.Width;
+
     private ScrollTextView Surface { get; } = new() { X = 0, Y = 0, Width = Dim.Fill(), Height = Dim.Fill() };
 
     public void Show(string fileName, IReadOnlyList<StyledLine> lines)

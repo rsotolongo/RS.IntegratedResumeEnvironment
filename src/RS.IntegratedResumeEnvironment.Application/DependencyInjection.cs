@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using ProQualEx.TextUtils;
 using RS.IntegratedResumeEnvironment.Application.Abstractions.Messaging;
 using RS.IntegratedResumeEnvironment.Application.Behaviors;
 
@@ -10,6 +11,7 @@ internal static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddSingleton(TimeProvider.System);
+        services.AddTextUtils();
         services.AddScoped<ISender, Sender>();
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));

@@ -8,6 +8,7 @@ internal sealed class BackgroundWork(ILogger<BackgroundWork> logger) : IAsyncDis
 {
     private readonly CancellationTokenSource _cancellation = new();
     private readonly ConcurrentDictionary<Task, byte> _tracked = new();
+    private bool _disposed;
 
     public void Start(Func<CancellationToken, Task> work)
     {
@@ -19,9 +20,13 @@ internal sealed class BackgroundWork(ILogger<BackgroundWork> logger) : IAsyncDis
 
     public async ValueTask DisposeAsync()
     {
-        await _cancellation.CancelAsync().ConfigureAwait(false);
-        await Task.WhenAll(_tracked.Keys).ConfigureAwait(false);
-        _cancellation.Dispose();
+        if (!_disposed)
+        {
+            _disposed = true;
+            await _cancellation.CancelAsync().ConfigureAwait(false);
+            await Task.WhenAll(_tracked.Keys).ConfigureAwait(false);
+            _cancellation.Dispose();
+        }
     }
 
     private void Complete(Task finished)

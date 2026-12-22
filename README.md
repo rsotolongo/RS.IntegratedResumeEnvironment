@@ -26,6 +26,8 @@ Use a terminal of at least 80x24 with a colour palette; a smaller one shows a wa
 | `Up/Down`  | Terminal command history; scroll in the editor or dialogs |
 | `Tab`      | Complete a terminal command                               |
 
+Image files (`.ico`, `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`) open as ASCII art, rendered by [ProQualEx.TextUtils](https://github.com/rsotolongo/TextUtils) to the width of the editor; the light theme inverts it. Resizing or switching theme takes effect the next time the file is opened.
+
 Terminal commands are only the recorded ones of the open application plus `help` and `clear`. When a command's `instructions` array contains `"showOutputDialog = true"`, the console opens a native result screen after replaying the recorded output. The console selects the screen by the enclosing `application` value. The application-level `outputDialog` string is preserved for the Vue app, where it supplies the component name and props.
 
 To try it, open Business Card with `F3` and enter `npm run dev` in the terminal. The Business Card dialog opens after the last output line. The Language menu switches the profile between English and Spanish.
@@ -78,5 +80,5 @@ The root `.editorconfig` sets every analyzer diagnostic to error. `global.json` 
 - DevTools (`./DevTools`) opens a Tools dialog with Skill Summarize and Experience Compare. Both call live services (the `Api` settings `SkillsCatalogBaseAddress`, `SkillsSummarizerBaseAddress`, `ExperienceComparerBaseAddress`) and have no local fallback: when a service fails the dialog shows the error and the web app's precomputed example. The job description is a single line, and the summarizer and comparer wait up to 45 seconds.
 - The Pascal indenter is a simplified begin/end/try/case/repeat approximation of the web app's, and the indentation rebuilding in general is best effort because the content API trims lines.
 - Bio downloads use the console bio document.
-- Portfolio screenshots are not shown; only the repository names and URLs.
+- The Portfolio Landing result screen does not show the screenshots, only the repository names and URLs.
 - Local data is read only when the live call fails, so startup waits for the live attempt (up to the 5 second budget) before the Explorer list is ready.

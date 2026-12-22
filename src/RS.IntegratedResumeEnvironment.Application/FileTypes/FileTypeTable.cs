@@ -39,10 +39,26 @@ internal static class FileTypeTable
         ["pl"] = "prolog",
     };
 
+    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ico", "jpg", "jpeg", "png", "gif", "bmp", "webp",
+    };
+
     public static string LanguageOf(string fileName)
     {
         ArgumentNullException.ThrowIfNull(fileName);
+        return Languages.TryGetValue(ExtensionOf(fileName), out string? language) ? language : PlainText;
+    }
+
+    public static bool IsImage(string fileName)
+    {
+        ArgumentNullException.ThrowIfNull(fileName);
+        return ImageExtensions.Contains(ExtensionOf(fileName));
+    }
+
+    private static string ExtensionOf(string fileName)
+    {
         int dot = fileName.LastIndexOf('.');
-        return dot >= 0 && Languages.TryGetValue(fileName[(dot + 1)..], out string? language) ? language : PlainText;
+        return dot >= 0 ? fileName[(dot + 1)..] : string.Empty;
     }
 }

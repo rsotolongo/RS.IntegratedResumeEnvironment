@@ -86,15 +86,16 @@ internal class BorlandFrame : View
         return true;
     }
 
-    private static int TargetTop(int y, ScrollState state, int height)
+    private static int TargetTop(int y, ScrollState state, Rectangle bar)
     {
-        int rows = height - 4;
+        int rows = bar.Height - 2;
+        int offset = y - bar.Top - 1;
         int maxTop = state.Total - state.Visible;
         return y switch
         {
-            1 => state.Top - 1,
-            _ when y == height - 2 => state.Top + 1,
-            _ when rows > 1 && y >= 2 && y < 2 + rows => (y - 2) * maxTop / (rows - 1),
+            _ when y == bar.Top => state.Top - 1,
+            _ when y == bar.Bottom - 1 => state.Top + 1,
+            _ when rows > 1 && offset >= 0 && offset < rows => offset * maxTop / (rows - 1),
             _ => state.Top,
         };
     }
@@ -130,13 +131,20 @@ internal class BorlandFrame : View
 
     private bool ScrollVertically(IScrollSource view, ScrollState state, Point position)
     {
-        if (position.X != Viewport.Width - 1 || state.Total <= state.Visible)
+        Rectangle bar = VerticalBarOf(view);
+        if (!bar.Contains(position) || state.Total <= state.Visible)
         {
             return false;
         }
 
-        view.ScrollTo(TargetTop(position.Y, state, Viewport.Height));
+        view.ScrollTo(TargetTop(position.Y, state, bar));
         return true;
+    }
+
+    // The right border beside the scrolled view only, which may not fill the body.
+    private Rectangle VerticalBarOf(IScrollSource view)
+    {
+        return new Rectangle(Viewport.Width - 1, Body.Frame.Y + view.Frame.Y, 1, view.Frame.Height);
     }
 
     private bool ScrollHorizontally(IScrollSource view, ScrollState state, Point position)
@@ -203,33 +211,33 @@ internal class BorlandFrame : View
         }
 
         ScrollState state = view.State;
-        DrawVerticalBar(width, height, state);
+        DrawVerticalBar(VerticalBarOf(view), state);
         DrawHorizontalBar(width, height, state);
     }
 
-    private void DrawVerticalBar(int width, int height, ScrollState state)
+    private void DrawVerticalBar(Rectangle bar, ScrollState state)
     {
-        if (state.Total <= state.Visible)
+        if (state.Total <= state.Visible || bar.Height < 3)
         {
             return;
         }
 
-        int rows = height - 4;
+        int rows = bar.Height - 2;
         Terminal.Gui.Drawing.Attribute track = new(in Vga.Cyan, in Vga.Blue);
         Terminal.Gui.Drawing.Attribute control = new(in Vga.Blue, in Vga.Cyan);
         SetAttribute(track);
         for (int row = 0; row < rows; row++)
         {
-            Move(width - 1, 2 + row);
+            Move(bar.X, bar.Top + 1 + row);
             AddStr("▒");
         }
 
         SetAttribute(control);
-        Move(width - 1, 1);
+        Move(bar.X, bar.Top);
         AddStr("▲");
-        Move(width - 1, height - 2);
+        Move(bar.X, bar.Bottom - 1);
         AddStr("▼");
-        Move(width - 1, 2 + ThumbIndex(state.Top, state.Total - state.Visible, rows));
+        Move(bar.X, bar.Top + 1 + ThumbIndex(state.Top, state.Total - state.Visible, rows));
         AddStr("■");
     }
 
