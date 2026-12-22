@@ -30,7 +30,9 @@
 }
 @if (_about)
 {
-    <ModalDialog Title="About" Message="RS Integrated Resume Environment. A Turbo Vision style port of the interactive resume." OnClose="() => _about = false" />
+    <ModalDialog Title="About" Message="@AboutText" OnClose="() => _about = false">
+        <p><a href="@Home" @onclick="() => OpenAsync(Home)" @onclick:preventDefault>@Home.GetLeftPart(UriPartial.Authority)</a></p>
+    </ModalDialog>
 }
 
 @code {
@@ -40,6 +42,10 @@
         ("GitHub", Site("github.com", "rsotolongo")),
         ("LinkedIn", Site("linkedin.com", "in/rsotolongo")),
     ];
+
+    private const string AboutText = "Ricardo Sotolongo Integrated Resume Environment (IRE). A Turbo Vision style port of the Ricardo Sotolongo Interactive Resume.";
+
+    private static readonly Uri Home = Site("ricardosotolongo.com", string.Empty);
 
     private bool _open;
     private bool _about;

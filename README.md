@@ -38,7 +38,7 @@ The status line shows `Live` when the data came from the APIs and `Offline (loca
 
 ## Android
 
-`src/RS.IntegratedResumeEnvironment.Android` is a MAUI Blazor Hybrid app (Android 7.0, API 24, or later) over the same application layer. It has the folder list, file tree, code viewer, terminal, the five result screens (Business Card, Short Bio, Full Bio, Portfolio Landing, DevTools), and dark and light themes. Short Bio and Full Bio offer English and Spanish in their result dialogs. Downloads open the Android share sheet. It asks only for the Internet permission. The Borland-style interface uses the bundled Departure Mono font, with all three panes visible on tablets and a panel switcher on narrow screens.
+`src/RS.IntegratedResumeEnvironment.Android` is a MAUI Blazor Hybrid app (Android 7.0, API 24, or later) over the same application layer. It has the folder list, file tree, code viewer, terminal, the five result screens (Business Card, Short Bio, Full Bio, Portfolio Landing, DevTools), and dark and light themes. Short Bio and Full Bio offer English and Spanish in their result dialogs, with the Language and Download dropdowns on one row (Business Card has only Download). Choosing a format opens the Android share sheet. On tablets the empty panes stay visible behind the Open Folder dialog. It asks only for the Internet permission. The Borland-style interface uses the bundled Departure Mono font, with all three panes visible on tablets and a panel switcher on narrow screens.
 
 Prerequisites: the `maui-android` workload, the Android SDK (platform 36) and JDK 17 or 21.
 
@@ -120,6 +120,19 @@ dotnet format RS.IntegratedResumeEnvironment.slnx --verify-no-changes
 ```
 
 The root `.editorconfig` sets every analyzer diagnostic to error. `global.json` pins .NET SDK 10.0.405.
+
+`.github/workflows/ci.yml` runs on pull requests and on pushes to `main`. Its `checks` job runs `dotnet format whitespace --verify-no-changes` and the tests of every project except the Android one (the full `dotnet format` check is not used because it reports `JSON002` in `ToolClientTests.cs`). The `console` job publishes the Linux and Windows single files and starts the Linux one. The `android` job installs the `maui-android` workload and builds the app.
+
+## Releases
+
+`.github/workflows/release.yml` publishes the console application as self-contained single files, `RS_IRE.bin` (Linux x64) and `RS_IRE.exe` (Windows x64), with a `SHA256SUMS.txt`. Pushing a tag that starts with `v` creates a GitHub release with those files attached, using the tag without the `v` as the version:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Running the workflow by hand (`workflow_dispatch`) builds the same files as a `RS_IRE` workflow artifact and creates no release. The files bundle the .NET runtime, the native libraries, `appsettings.json` and the `data` folder, and unpack to a per-user cache on first start. On Linux the image and PDF exports still need Fontconfig fonts on the host.
 
 ## Known limits
 

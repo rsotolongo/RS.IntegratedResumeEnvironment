@@ -16,7 +16,7 @@ internal sealed class BioBuilder(Profile profile, BioLabels labels, BioKind kind
     {
         List<BioSection> sections = [];
         BioSection skills = SkillSection();
-        AddIf(sections, IsFull, ContactSection());
+        AddIf(sections, IsFull, PersonalInformationSection());
         sections.Add(AboutSection());
         AddIf(sections, SkillsFollowSummary, skills);
         sections.Add(ExperienceSection());
@@ -25,8 +25,8 @@ internal sealed class BioBuilder(Profile profile, BioLabels labels, BioKind kind
         sections.Add(ProjectSection());
         AddIf(sections, !SkillsFollowSummary, skills);
         AddIf(sections, IsFull, PublicationSection());
-        AddIf(sections, IsFull, HonorSection());
         AddIf(sections, IsFull, CourseSection());
+        AddIf(sections, IsFull, HonorSection());
         AddIf(sections, IsFull, LanguageSection());
         AddIf(sections, IsFull, OrganizationSection());
         AddIf(sections, IsFull, InterestSection());
@@ -66,11 +66,19 @@ internal sealed class BioBuilder(Profile profile, BioLabels labels, BioKind kind
         return forDialog ? month.Replace('-', '/') : month;
     }
 
-    private BioSection ContactSection()
+    private BioSection PersonalInformationSection()
     {
         Contact contact = profile.Contact;
-        string?[] values = [contact.Email, contact.Phone, contact.WebsiteUrl?.ToString(), contact.Address];
-        return new BioSection(labels.Contact, [.. values.Where(static value => !string.IsNullOrWhiteSpace(value)).Select(static value => value!)]);
+        (string Label, string? Value)[] fields =
+        [
+            (labels.Location, profile.Location),
+            (labels.WorkAuthorization, contact.WorkAuthorization),
+            (labels.Email, contact.Email),
+            (labels.Phone, contact.Phone),
+            (labels.LinkedIn, profile.SourceUrl?.ToString()),
+            (labels.GitHub, contact.WebsiteUrl?.ToString()),
+        ];
+        return new BioSection(labels.PersonalInformation, [.. fields.Where(static field => !string.IsNullOrWhiteSpace(field.Value)).Select(static field => $"{field.Label}: {field.Value}")]);
     }
 
     private BioSection AboutSection()
@@ -96,13 +104,13 @@ internal sealed class BioBuilder(Profile profile, BioLabels labels, BioKind kind
             lines.Add(string.Empty);
         }
 
-        return new BioSection(labels.Experience, Trimmed(lines));
+        return new BioSection(labels.Experience, Trimmed(lines), Titled: true);
     }
 
     private BioSection EducationSection()
     {
         IEnumerable<Education> items = profile.Educations.OrderByDescending(static item => item.EndYear);
-        return EntrySection(labels.Education, (IsFull ? items : items.Take(1)).Select(static item =>
+        return EntrySection(labels.Education, titled: true, (IsFull ? items : items.Take(1)).Select(static item =>
             $"{item.Degree}, {item.FieldOfStudy} - {item.SchoolName} ({item.StartYear?.ToString(CultureInfo.InvariantCulture)}-{item.EndYear?.ToString(CultureInfo.InvariantCulture)})"));
     }
 
@@ -122,7 +130,7 @@ internal sealed class BioBuilder(Profile profile, BioLabels labels, BioKind kind
             lines.Add(string.Empty);
         }
 
-        return new BioSection(labels.Projects, Trimmed(lines));
+        return new BioSection(labels.Projects, Trimmed(lines), Titled: true);
     }
 
     private BioSection SkillSection()
@@ -168,6 +176,11 @@ internal sealed class BioBuilder(Profile profile, BioLabels labels, BioKind kind
 
     private BioSection EntrySection(string heading, IEnumerable<string> entries)
     {
+        return EntrySection(heading, titled: false, entries);
+    }
+
+    private BioSection EntrySection(string heading, bool titled, IEnumerable<string> entries)
+    {
         List<string> lines = [];
         foreach (string entry in entries)
         {
@@ -179,6 +192,6 @@ internal sealed class BioBuilder(Profile profile, BioLabels labels, BioKind kind
             lines.Add(entry);
         }
 
-        return new BioSection(heading, lines);
+        return new BioSection(heading, lines, titled);
     }
 }

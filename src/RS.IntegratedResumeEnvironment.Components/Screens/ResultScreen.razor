@@ -7,27 +7,29 @@
             <button type="submit" autofocus>Close</button>
         </form>
     </header>
-    @switch (Script.Application)
-    {
-        case "BusinessCard":
-            <BusinessCardView Formats="Script.DownloadFormats" />
-            break;
-        case "ShortBio":
-            <BioView Full="false" Formats="Script.DownloadFormats" Locales="Script.Locales" />
-            break;
-        case "FullBio":
-            <BioView Full="true" Formats="Script.DownloadFormats" Locales="Script.Locales" />
-            break;
-        case "PortfolioLanding":
-            <PortfolioView />
-            break;
-        case "DevTools":
-            <DevToolsView />
-            break;
-        default:
-            <p>This tool is not available yet.</p>
-            break;
-    }
+    <div class="screen-body">
+        @switch (Script.Application)
+        {
+            case "BusinessCard":
+                <BusinessCardView Formats="Script.DownloadFormats" />
+                break;
+            case "ShortBio":
+                <BioView Full="false" Formats="Script.DownloadFormats" Locales="Script.Locales" />
+                break;
+            case "FullBio":
+                <BioView Full="true" Formats="Script.DownloadFormats" Locales="Script.Locales" />
+                break;
+            case "PortfolioLanding":
+                <PortfolioView />
+                break;
+            case "DevTools":
+                <DevToolsView />
+                break;
+            default:
+                <p>This tool is not available yet.</p>
+                break;
+        }
+    </div>
 </dialog>
 
 @code {

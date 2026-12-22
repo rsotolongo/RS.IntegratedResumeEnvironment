@@ -77,6 +77,14 @@ internal sealed class WorkspaceState(ISender sender, TerminalState terminal)
         Show(file.Name, text);
     }
 
+    public void CloseFile()
+    {
+        _fileRequest++;
+        FileName = null;
+        FileLines = [];
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public void Select(WorkspaceTab tab)
     {
         Tab = tab;

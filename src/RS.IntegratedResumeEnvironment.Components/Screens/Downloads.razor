@@ -2,12 +2,7 @@
 @inject IFileSharer Sharer
 @inject ILogger<Downloads> Logger
 
-<div class="downloads" role="group" aria-label="Downloads">
-    @foreach (string format in Formats)
-    {
-        <button type="button" disabled="@_busy" @onclick="() => DownloadAsync(format)">@format.ToUpperInvariant()</button>
-    }
-</div>
+<Dropdown Class="downloads" Label="Download:" Placeholder="Select a format" Options="FormatOptions()" Disabled="_busy" OnChange="DownloadAsync" />
 @if (_error is not null)
 {
     <ModalDialog Title="Download" Message="@_error" OnClose="() => _error = null" />
@@ -30,6 +25,11 @@
     [Parameter]
     [EditorRequired]
     public required Func<string, Task<(string? Path, string? Error)>> Save { get; set; }
+
+    private List<DropdownOption> FormatOptions()
+    {
+        return [.. Formats.Select(static format => new DropdownOption(format, format.ToUpperInvariant()))];
+    }
 
     private async Task DownloadAsync(string format)
     {

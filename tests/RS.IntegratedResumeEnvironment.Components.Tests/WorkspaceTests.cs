@@ -34,6 +34,49 @@ public sealed class WorkspaceTests
     }
 
     /// <summary>
+    /// With no folder open the status says so, the empty panels stay and the menu is followed by a separator.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Fact]
+    public async Task NoFolderShowsStatusEmptyPanelsAndSeparatorAsync()
+    {
+        BunitContext context = Fixture.Create(DataOrigin.Local);
+        await using (context.ConfigureAwait(true))
+        {
+            IRenderedComponent<ResumeApp> app = context.Render<ResumeApp>();
+
+            await app.WaitForAssertionAsync(() => app.Find(".status").TextContent.Should().EndWith("| (no folder)")).ConfigureAwait(true);
+            app.FindAll(".empty-workspace .pane").Should().HaveCount(3);
+            app.Find(".open-folder").Should().NotBeNull();
+            app.Find("header .separator").TextContent.Should().Be("|");
+        }
+    }
+
+    /// <summary>
+    /// The close boxes of the explorer and terminal close the folder and the one of the editor closes the file.
+    /// </summary>
+    /// <param name="pane">The pane holding the close box.</param>
+    /// <returns>The task.</returns>
+    [Theory]
+    [InlineData(".files-pane")]
+    [InlineData(".terminal-pane")]
+    public async Task CloseBoxOfExplorerOrTerminalClosesFolderAsync(string pane)
+    {
+        BunitContext context = Fixture.Create(DataOrigin.Local);
+        await using (context.ConfigureAwait(true))
+        {
+            IRenderedComponent<ResumeApp> app = context.Render<ResumeApp>();
+            await app.WaitForElementAsync(".open-folder button").ConfigureAwait(true);
+            await app.Find(".open-folder button").ClickAsync(new()).ConfigureAwait(true);
+
+            await app.Find($"{pane} .close-box").ClickAsync(new()).ConfigureAwait(true);
+
+            app.Find(".open-folder").Should().NotBeNull();
+            app.FindAll(".close-box").Should().BeEmpty();
+        }
+    }
+
+    /// <summary>
     /// A slow load shows that it is loading.
     /// </summary>
     /// <returns>The task.</returns>

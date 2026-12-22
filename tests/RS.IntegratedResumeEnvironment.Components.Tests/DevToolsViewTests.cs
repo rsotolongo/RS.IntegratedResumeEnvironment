@@ -93,6 +93,31 @@ public sealed class DevToolsViewTests
     }
 
     /// <summary>
+    /// Clear empties the selected skills and the summary.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Fact]
+    public async Task ClearEmptiesSelectionAndSummaryAsync()
+    {
+        ISkillSummarizer summarizer = Substitute.For<ISkillSummarizer>();
+        summarizer.SummarizeAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(Result<string, Error>.Success("A short summary.")));
+        BunitContext context = ContextWith(summarizer);
+        await using (context.ConfigureAwait(true))
+        {
+            IRenderedComponent<DevToolsView> view = await RenderLoadedAsync(context).ConfigureAwait(true);
+            await view.Find(".available button").ClickAsync(new()).ConfigureAwait(true);
+            await view.Find("button.run-tool").ClickAsync(new()).ConfigureAwait(true);
+            await view.WaitForAssertionAsync(() => view.Find(".tool-result").TextContent.Should().Contain("A short summary.")).ConfigureAwait(true);
+
+            await view.Find(".tool-actions button:not(.run-tool)").ClickAsync(new()).ConfigureAwait(true);
+
+            view.Find(".tool-result").TextContent.Should().BeEmpty();
+            view.Find(".chosen").TextContent.Should().BeEmpty();
+        }
+    }
+
+    /// <summary>
     /// A second tap while the service is busy sends nothing.
     /// </summary>
     /// <returns>The task.</returns>

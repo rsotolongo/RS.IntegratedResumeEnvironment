@@ -3,7 +3,13 @@ using RS.IntegratedResumeEnvironment.Domain.Sources;
 namespace RS.IntegratedResumeEnvironment.Application.Features.Bio;
 
 internal sealed record BioLabels(
-    string Contact,
+    string PersonalInformation,
+    string Location,
+    string WorkAuthorization,
+    string Email,
+    string Phone,
+    string LinkedIn,
+    string GitHub,
     string About,
     string Summary,
     string Experience,
@@ -22,7 +28,13 @@ internal sealed record BioLabels(
     string Present)
 {
     private static readonly BioLabels English = new(
-        "Contact",
+        "Personal Information",
+        "Location",
+        "Work authorization",
+        "Email",
+        "Phone",
+        "LinkedIn",
+        "GitHub",
         "About",
         "Summary",
         "Experience",
@@ -41,7 +53,13 @@ internal sealed record BioLabels(
         "Present");
 
     private static readonly BioLabels Spanish = new(
-        "Contacto",
+        "Información personal",
+        "Ubicación",
+        "Autorización de trabajo",
+        "Correo electrónico",
+        "Teléfono",
+        "LinkedIn",
+        "GitHub",
         "Acerca de",
         "Resumen",
         "Experiencia",

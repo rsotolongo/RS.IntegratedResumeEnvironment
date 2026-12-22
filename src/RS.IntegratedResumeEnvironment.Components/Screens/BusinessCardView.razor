@@ -5,7 +5,9 @@
 
 @if (_card is not null)
 {
-    <Downloads Formats="_formats" Save="SaveAsync" />
+    <div class="toolbar">
+        <Downloads Formats="_formats" Save="SaveAsync" />
+    </div>
     <div class="card" role="img" aria-label="@Description(_card)">
         <StyledLines Lines="BusinessCardScreen.Render(_card)" />
     </div>

@@ -3,23 +3,20 @@
 @inject ISender Sender
 @inject ExportDirectory Exports
 
-@if (Locales.Count > 1)
-{
-    <label class="bio-language">
-        Language
-        <select value="@_locale" @onchange="ChangeLanguageAsync" disabled="@(_bio is null && _error is null)">
-            @foreach (Locale locale in Locales)
-            {
-                <option value="@locale">@(locale is Locale.Es ? "Spanish" : "English")</option>
-            }
-        </select>
-    </label>
-}
+<div class="toolbar">
+    @if (Locales.Count > 1)
+    {
+        <Dropdown Class="bio-language" Label="Language:" Options="LanguageOptions()" Value="@_locale.ToString()" Disabled="@(_bio is null && _error is null)" OnChange="ChangeLanguageAsync" />
+    }
+    @if (_bio is not null)
+    {
+        Locale current = _locale;
+        <Downloads @key="current" Formats="_formats" Save="format => SaveAsync(format, current)" />
+    }
+</div>
 
 @if (_bio is not null)
 {
-    Locale locale = _locale;
-    <Downloads @key="locale" Formats="_formats" Save="format => SaveAsync(format, locale)" />
     <article class="bio">
         <h3>@_bio.Title</h3>
         <p>@_bio.Subtitle</p>
@@ -28,7 +25,7 @@
             <h4>@section.Heading</h4>
             @foreach (string line in section.Lines)
             {
-                <p>@line</p>
+                <p class="@(section.Titled && line.Length > 0 && !char.IsWhiteSpace(line[0]) ? "entry-title" : null)">@line</p>
             }
         }
     </article>
@@ -77,9 +74,14 @@ else
         await LoadBioAsync(Locales is [var first, ..] ? first : Locale.En);
     }
 
-    private async Task ChangeLanguageAsync(ChangeEventArgs args)
+    private List<DropdownOption> LanguageOptions()
     {
-        if (Enum.TryParse(args.Value?.ToString(), out Locale locale) && Locales.Contains(locale) && locale != _locale)
+        return [.. Locales.Select(static locale => new DropdownOption(locale.ToString(), locale is Locale.Es ? "Spanish" : "English"))];
+    }
+
+    private async Task ChangeLanguageAsync(string value)
+    {
+        if (Enum.TryParse(value, out Locale locale) && Locales.Contains(locale) && locale != _locale)
         {
             await LoadBioAsync(locale);
         }

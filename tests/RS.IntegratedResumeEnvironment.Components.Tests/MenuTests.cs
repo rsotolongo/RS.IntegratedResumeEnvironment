@@ -1,3 +1,4 @@
+using AngleSharp.Dom;
 using Bunit;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
@@ -79,7 +80,11 @@ public sealed class MenuTests
         {
             IRenderedComponent<AppMenu> menu = await ChooseAsync(context, "About").ConfigureAwait(true);
 
-            menu.Find("[role=alertdialog]").TextContent.Should().Contain("A Turbo Vision style port of the interactive resume.");
+            IElement dialog = menu.Find("[role=alertdialog]");
+            dialog.QuerySelector("header h2")!.TextContent.Should().Be("About");
+            dialog.QuerySelector("header button")!.TextContent.Should().Be("OK");
+            dialog.TextContent.Should().Contain("Ricardo Sotolongo Integrated Resume Environment (IRE). A Turbo Vision style port of the Ricardo Sotolongo Interactive Resume.");
+            dialog.QuerySelector("a")!.TextContent.Should().Be("https://ricardosotolongo.com");
         }
     }
 

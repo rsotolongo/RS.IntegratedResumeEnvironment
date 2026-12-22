@@ -121,10 +121,10 @@ public sealed class ReviewFixTests
                 .Add(static d => d.Formats, ["pdf"])
                 .Add(static d => d.Save, static _ => Task.FromResult<(string?, string?)>(("file.pdf", null))));
 
-            await downloads.Find("button").ClickAsync(new()).ConfigureAwait(true);
+            await downloads.ChooseAsync(".downloads", "PDF").ConfigureAwait(true);
 
             await downloads.WaitForAssertionAsync(() => downloads.Find("[role=alertdialog]").TextContent.Should().Contain("could not be shared")).ConfigureAwait(true);
-            downloads.Find(".downloads button").HasAttribute("disabled").Should().BeFalse();
+            downloads.Find(".downloads .dropdown-toggle").HasAttribute("disabled").Should().BeFalse();
         }
     }
 

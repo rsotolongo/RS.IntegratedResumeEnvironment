@@ -3,9 +3,12 @@
 @inject BackNavigation Navigation
 
 <dialog class="alert" @ref="_dialog" role="alertdialog" aria-label="@Title" @onclose="OnClose">
-    <h2>@Title</h2>
+    <header class="bar">
+        <h2>@Title</h2>
+        <form method="dialog"><button type="submit" autofocus>OK</button></form>
+    </header>
     <p>@Message</p>
-    <form method="dialog"><button type="submit" autofocus>OK</button></form>
+    @ChildContent
 </dialog>
 
 @code {
@@ -24,6 +27,12 @@
     [Parameter]
     [EditorRequired]
     public required string Message { get; set; }
+
+    /// <summary>
+    /// Gets or sets the content shown below the text.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
 
     /// <summary>
     /// Gets or sets what closes the dialog.

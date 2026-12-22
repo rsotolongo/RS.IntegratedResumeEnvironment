@@ -64,9 +64,9 @@ public sealed class ResultScreenTests
         await using (context.ConfigureAwait(true))
         {
             IRenderedComponent<ResultScreen> screen = Render(context, "BusinessCard", "vcf");
-            await screen.WaitForElementAsync(".downloads button").ConfigureAwait(true);
+            await screen.WaitForElementAsync(".downloads .dropdown-toggle").ConfigureAwait(true);
 
-            await screen.Find(".downloads button").ClickAsync(new()).ConfigureAwait(true);
+            await screen.ChooseAsync(".downloads", "VCF").ConfigureAwait(true);
 
             await screen.WaitForAssertionAsync(() => sharer.Received(1).ShareAsync(
                 Arg.Is<string>(static path => path.EndsWith(".vcf", StringComparison.Ordinal)),
@@ -88,7 +88,10 @@ public sealed class ResultScreenTests
         {
             IRenderedComponent<ResultScreen> screen = Render(context, "ShortBio", "pdf", "md");
 
-            await screen.WaitForAssertionAsync(() => screen.FindAll(".downloads button").Select(static button => button.TextContent).Should().Equal("PDF", "MD")).ConfigureAwait(true);
+            await screen.WaitForElementAsync(".downloads .dropdown-toggle").ConfigureAwait(true);
+            await screen.Find(".downloads .dropdown-toggle").ClickAsync(new()).ConfigureAwait(true);
+
+            screen.FindAll(".downloads .dropdown-list button").Select(static button => button.TextContent).Should().Equal("PDF", "MD");
         }
     }
 
@@ -110,10 +113,10 @@ public sealed class ResultScreenTests
         {
             ApplicationScript script = new(application, application, []) { DownloadFormats = ["json"], Locales = [Locale.En, Locale.Es] };
             IRenderedComponent<ResultScreen> screen = context.Render<ResultScreen>(parameters => parameters.Add(static view => view.Script, script));
-            await screen.Find(".bio-language select").ChangeAsync(nameof(Locale.Es)).ConfigureAwait(true);
+            await screen.ChooseAsync(".bio-language", "Spanish").ConfigureAwait(true);
 
             await screen.WaitForAssertionAsync(() => screen.FindAll(".bio h4").Select(static heading => heading.TextContent).Should().Contain("Experiencia")).ConfigureAwait(true);
-            await screen.Find(".downloads button").ClickAsync(new()).ConfigureAwait(true);
+            await screen.ChooseAsync(".downloads", "JSON").ConfigureAwait(true);
 
             await screen.WaitForAssertionAsync(() => sharer.Received(1).ShareAsync(
                 Arg.Is<string>(path => path.EndsWith(name, StringComparison.Ordinal)), Arg.Any<CancellationToken>())).ConfigureAwait(true);
@@ -136,9 +139,9 @@ public sealed class ResultScreenTests
             await using (context.ConfigureAwait(true))
             {
                 IRenderedComponent<ResultScreen> screen = Render(context, "BusinessCard", "vcf");
-                await screen.WaitForElementAsync(".downloads button").ConfigureAwait(true);
+                await screen.WaitForElementAsync(".downloads .dropdown-toggle").ConfigureAwait(true);
 
-                await screen.Find(".downloads button").ClickAsync(new()).ConfigureAwait(true);
+                await screen.ChooseAsync(".downloads", "VCF").ConfigureAwait(true);
 
                 await screen.WaitForAssertionAsync(() => screen.Find("[role=alertdialog]").TextContent.Should().Contain("could not be written")).ConfigureAwait(true);
                 await sharer.DidNotReceive().ShareAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).ConfigureAwait(true);

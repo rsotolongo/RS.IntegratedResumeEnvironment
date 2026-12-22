@@ -1,0 +1,78 @@
+name: Release
+
+'on':
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish Console application
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      PROJECT: src/RS.IntegratedResumeEnvironment.Console
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Resolve version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=0.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish Linux and Windows single files
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          publish() {
+            local rid="$1" source="$2" target="$3"
+            dotnet publish "$PROJECT" -c Release -r "$rid" --self-contained true \
+              -p:Version="${{ steps.version.outputs.value }}" \
+              -p:PublishSingleFile=true \
+              -p:IncludeNativeLibrariesForSelfExtract=true \
+              -p:IncludeAllContentForSelfExtract=true \
+              -p:EnableCompressionInSingleFile=true \
+              -p:DebugType=none \
+              -o "out/$rid"
+            cp "out/$rid/$source" "dist/$target"
+          }
+          publish linux-x64 RS.IntegratedResumeEnvironment RS_IRE.bin
+          publish win-x64 RS.IntegratedResumeEnvironment.exe RS_IRE.exe
+          chmod +x dist/RS_IRE.bin
+          (cd dist && sha256sum RS_IRE.bin RS_IRE.exe > SHA256SUMS.txt)
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: RS_IRE
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/RS_IRE.bin dist/RS_IRE.exe dist/SHA256SUMS.txt \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag

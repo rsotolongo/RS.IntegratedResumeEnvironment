@@ -116,7 +116,7 @@ public sealed class ContentAndBioTests
 
         Result<Sourced<BioDocument>, Error> result = await TestHost.SenderOf(scope).SendAsync(new GetBioQuery(Locale.En, BioKind.Full), CancellationToken.None).ConfigureAwait(true);
 
-        result.Value.Value.Sections.Select(static section => section.Heading).Should().Contain(["Contact", "About", "Experience", "Education", "Skills", "Recommendations"]);
+        result.Value.Value.Sections.Select(static section => section.Heading).Should().Contain(["Personal Information", "About", "Experience", "Education", "Skills", "Recommendations"]);
         BioSection experience = result.Value.Value.Sections.Single(static section => section.Heading is "Experience");
         experience.Lines.Should().Contain(static line => line.Contains("Marcum (2020/03 - 2021/04)", StringComparison.Ordinal));
         experience.Lines.Count(static line => line.StartsWith("  Tools and technologies used: ", StringComparison.Ordinal))
@@ -126,6 +126,26 @@ public sealed class ContentAndBioTests
             IReadOnlyList<string> lines = result.Value.Value.Sections.Single(section => section.Heading == heading).Lines;
             lines.Count(static line => line.Length is 0).Should().Be(lines.Count / 2);
         }
+    }
+
+    /// <summary>
+    /// The full bio lists the personal information fields first and the courses right after the publications.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Fact]
+    public async Task GetFullBioListsPersonalInformationAndPlacesCoursesAfterPublicationsAsync()
+    {
+        Profile profile = await Samples.LoadProfileAsync().ConfigureAwait(true);
+        await using ServiceProvider provider = TestHost.Build(services => services.AddSingleton(ProfilesOf(profile)));
+        await using AsyncServiceScope scope = provider.CreateAsyncScope();
+
+        Result<Sourced<BioDocument>, Error> result = await TestHost.SenderOf(scope).SendAsync(new GetBioQuery(Locale.En, BioKind.Full), CancellationToken.None).ConfigureAwait(true);
+
+        List<string> headings = [.. result.Value.Value.Sections.Select(static section => section.Heading)];
+        headings[0].Should().Be("Personal Information");
+        headings.IndexOf("Courses").Should().Be(headings.IndexOf("Publications") + 1);
+        result.Value.Value.Sections[0].Lines.Select(static line => line[..line.IndexOf(':', StringComparison.Ordinal)])
+            .Should().Equal("Location", "Work authorization", "Email", "Phone", "LinkedIn", "GitHub");
     }
 
     /// <summary>

@@ -8,16 +8,9 @@
 </div>
 @if (_skillsTab)
 {
-    <label>
-        Categories
-        <select @onchange="OnCategoryChanged">
-            <option value="">All categories</option>
-            @foreach (string category in _categories)
-            {
-                <option value="@category">@category</option>
-            }
-        </select>
-    </label>
+    <div class="toolbar">
+        <Dropdown Label="Categories:" Options="CategoryOptions()" Value="@(_selection?.Category ?? string.Empty)" OnChange="OnCategoryChanged" />
+    </div>
     <h3>Skills (tap to add)</h3>
     <div class="skills available">
         @foreach (string name in _selection?.AvailableNames() ?? [])
@@ -40,10 +33,12 @@ else
         <textarea rows="4" @bind="_job" @bind:event="oninput"></textarea>
     </label>
 }
-<div class="commands">
+<hr />
+<div class="tool-actions">
     <button type="button" class="run-tool" disabled="@_busy" @onclick="RunAsync">Run</button>
     <button type="button" @onclick="Clear">Clear</button>
 </div>
+<hr />
 <p class="tool-status" role="status">@_status</p>
 <div class="tool-result" aria-live="polite">@(_skillsTab ? _summary : _match)</div>
 
@@ -78,14 +73,19 @@ else
         _status = string.Empty;
     }
 
-    private void OnCategoryChanged(ChangeEventArgs args)
+    private List<DropdownOption> CategoryOptions()
+    {
+        return [new DropdownOption(string.Empty, "All categories"), .. _categories.Select(static category => new DropdownOption(category, category))];
+    }
+
+    private void OnCategoryChanged(string category)
     {
         if (_selection is null)
         {
             return;
         }
 
-        _selection.Category = args.Value?.ToString() ?? string.Empty;
+        _selection.Category = category;
     }
 
     private void Clear()
@@ -93,11 +93,15 @@ else
         if (_skillsTab)
         {
             _selection?.Clear();
-            return;
+            _summary = string.Empty;
+        }
+        else
+        {
+            _job = string.Empty;
+            _match = string.Empty;
         }
 
-        _job = string.Empty;
-        _match = string.Empty;
+        _status = string.Empty;
     }
 
     private Task RunAsync()

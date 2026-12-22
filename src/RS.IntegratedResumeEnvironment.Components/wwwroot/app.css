@@ -5,6 +5,7 @@
 }
 
 .theme-dark {
+  color-scheme: dark;
   --frame: #ffffff;
   --desktop: #181860;
   --focus: #ffff55;
@@ -41,6 +42,7 @@
 }
 
 .theme-light {
+  color-scheme: light;
   --frame: #0000aa;
   --desktop: #d0d0d0;
   --focus: #0000aa;
@@ -119,6 +121,11 @@ body {
   overflow-wrap: anywhere;
 }
 
+.resume :not(button, input, select, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .resume button, .resume input, .resume select, .resume textarea {
   box-sizing: border-box;
   min-block-size: 48px;
@@ -133,6 +140,187 @@ body {
 .resume button {
   min-inline-size: 48px;
   overflow-wrap: anywhere;
+}
+
+@property --sy {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --sx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --vy {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --vx {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes scroll-block {
+  from {
+    --sy: 0;
+    --vy: 1;
+  }
+
+  to {
+    --sy: 1;
+    --vy: 1;
+  }
+}
+
+@keyframes scroll-inline {
+  from {
+    --sx: 0;
+    --vx: 1;
+  }
+
+  to {
+    --sx: 1;
+    --vx: 1;
+  }
+}
+
+.resume ::-webkit-scrollbar {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.resume ::-webkit-scrollbar-track,
+.resume ::-webkit-scrollbar-thumb,
+.resume ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.resume ::-webkit-scrollbar-button:start:decrement,
+.resume ::-webkit-scrollbar-button:end:increment {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: transparent;
+}
+
+.resume :is(.pane-body, .open-folder, .menu, .screen-body, .skills, .dropdown-list, .terminal [role="log"], .command-list, .lines, pre, .tool-result) {
+  animation-name: scroll-block, scroll-inline;
+  animation-duration: 1ms, 1ms;
+  animation-timing-function: linear, linear;
+  animation-fill-mode: both, both;
+  animation-timeline: scroll(self block), scroll(self inline);
+  background-clip: padding-box;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat-y, repeat-x;
+  background-position:
+    right 0 top 0,
+    right 0 bottom calc(var(--vx) * 1.5rem),
+    right calc(var(--vy) * .375rem) top calc(var(--vy) * 1.5rem),
+    right 0 top calc(var(--vy) * 1.5rem),
+    left 0 bottom 0,
+    right calc(var(--vy) * 1.5rem) bottom 0,
+    left calc(var(--vx) * 1.5rem) bottom calc(var(--vx) * .375rem),
+    left calc(var(--vx) * 1.5rem) bottom 0,
+    right 0 top 0,
+    left 0 bottom 0;
+  background-size:
+    calc(var(--vy) * 1.5rem) calc(var(--vy) * 1.5rem),
+    calc(var(--vy) * 1.5rem) calc(var(--vy) * 1.5rem),
+    calc(var(--vy) * .75rem) calc(100% - var(--vy) * 3rem - var(--vx) * 1.5rem),
+    calc(var(--vy) * 1.5rem) calc(100% - var(--vy) * 3rem - var(--vx) * 1.5rem),
+    calc(var(--vx) * 1.5rem) calc(var(--vx) * 1.5rem),
+    calc(var(--vx) * 1.5rem) calc(var(--vx) * 1.5rem),
+    calc(100% - var(--vx) * 3rem - var(--vy) * 1.5rem) calc(var(--vx) * .75rem),
+    calc(100% - var(--vx) * 3rem - var(--vy) * 1.5rem) calc(var(--vx) * 1.5rem),
+    calc(var(--vy) * 1.5rem) auto,
+    auto calc(var(--vx) * 1.5rem);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect width='12' height='12' fill='%2300aaaa'/%3E%3Cpath d='M2 8 6 3 10 8z' fill='%230000aa'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect width='12' height='12' fill='%2300aaaa'/%3E%3Cpath d='M2 4 6 9 10 4z' fill='%230000aa'/%3E%3C/svg%3E"),
+    linear-gradient(to bottom, transparent calc(var(--sy) * (100% - 1.5rem) + .375rem), var(--bg-back-blue) 0, var(--bg-back-blue) calc(var(--sy) * (100% - 1.5rem) + 1.125rem), transparent 0),
+    linear-gradient(to bottom, transparent calc(var(--sy) * (100% - 1.5rem)), var(--bg-back-cyan) 0, var(--bg-back-cyan) calc(var(--sy) * (100% - 1.5rem) + 1.5rem), transparent 0),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect width='12' height='12' fill='%2300aaaa'/%3E%3Cpath d='M8 2 3 6 8 10z' fill='%230000aa'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect width='12' height='12' fill='%2300aaaa'/%3E%3Cpath d='M4 2 9 6 4 10z' fill='%230000aa'/%3E%3C/svg%3E"),
+    linear-gradient(to right, transparent calc(var(--sx) * (100% - 1.5rem) + .375rem), var(--bg-back-blue) 0, var(--bg-back-blue) calc(var(--sx) * (100% - 1.5rem) + 1.125rem), transparent 0),
+    linear-gradient(to right, transparent calc(var(--sx) * (100% - 1.5rem)), var(--bg-back-cyan) 0, var(--bg-back-cyan) calc(var(--sx) * (100% - 1.5rem) + 1.5rem), transparent 0),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 4'%3E%3Crect width='24' height='4' fill='%230000aa'/%3E%3Cg fill='%2300aaaa'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='4' y='0' width='2' height='2'/%3E%3Crect x='8' y='0' width='2' height='2'/%3E%3Crect x='12' y='0' width='2' height='2'/%3E%3Crect x='16' y='0' width='2' height='2'/%3E%3Crect x='20' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='6' y='2' width='2' height='2'/%3E%3Crect x='10' y='2' width='2' height='2'/%3E%3Crect x='14' y='2' width='2' height='2'/%3E%3Crect x='18' y='2' width='2' height='2'/%3E%3Crect x='22' y='2' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 24'%3E%3Crect width='4' height='24' fill='%230000aa'/%3E%3Cg fill='%2300aaaa'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='0' y='4' width='2' height='2'/%3E%3Crect x='0' y='8' width='2' height='2'/%3E%3Crect x='0' y='12' width='2' height='2'/%3E%3Crect x='0' y='16' width='2' height='2'/%3E%3Crect x='0' y='20' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='2' y='6' width='2' height='2'/%3E%3Crect x='2' y='10' width='2' height='2'/%3E%3Crect x='2' y='14' width='2' height='2'/%3E%3Crect x='2' y='18' width='2' height='2'/%3E%3Crect x='2' y='22' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.resume select, .resume .dropdown-toggle {
+  appearance: none;
+  padding-inline-end: 2.25rem;
+  background: var(--bg-button) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cg fill=%27%23000%27%3E%3Cpath d=%27M2 4 6 9 10 4z%27/%3E%3C/g%3E%3C/svg%3E") right .625rem center / .75rem no-repeat;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.resume .dropdown-toggle {
+  text-align: start;
+}
+
+.dropdown-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.dropdown-list {
+  max-block-size: min(20rem, 50vh);
+  overflow: auto;
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 2;
+  display: grid;
+  box-sizing: border-box;
+  min-inline-size: 100%;
+  border: 1px solid var(--fg-bar);
+  box-shadow: .25rem .25rem #0009;
+  background: var(--bg-button);
+}
+
+.resume .dropdown-list button {
+  border: 0;
+  border-block-end: 1px solid var(--fg-bar);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.dropdown-list button::before {
+  content: "";
+  display: inline-block;
+  inline-size: 1.5ch;
+}
+
+.dropdown-list [aria-pressed="true"]::before {
+  content: "■";
+}
+
+.resume .close-box {
+  position: absolute;
+  inset-block-start: -1.5px;
+  inset-inline-start: .75rem;
+  z-index: 1;
+  min-block-size: 0;
+  min-inline-size: 0;
+  border: 0;
+  padding: 0 .25rem;
+  color: var(--fg-heading);
+  background: linear-gradient(var(--desktop) 50%, var(--bg-main) 50%);
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.close-box span {
+  color: var(--fg-green);
 }
 
 .resume :focus-visible {
@@ -158,11 +346,16 @@ body {
   flex: 1;
 }
 
-.tabs :is([aria-pressed="true"], [aria-selected="true"]), .menu [aria-pressed="true"] {
+.tabs :is([aria-pressed="true"], [aria-selected="true"]) {
   color: var(--fg-button);
   background: var(--bg-button);
   text-decoration: underline;
   text-underline-offset: .2em;
+}
+
+.menu [aria-pressed="true"] {
+  color: var(--fg-button);
+  background: var(--bg-button);
 }
 
 .status {
@@ -176,13 +369,13 @@ body {
   display: grid;
   min-inline-size: 0;
   min-block-size: 0;
-  padding: .375rem;
+  padding: .5rem .375rem .375rem;
 }
 
 .workspace {
   display: grid;
   min-block-size: 0;
-  gap: .375rem;
+  gap: .5rem .375rem;
 }
 
 .pane, .open-folder {
@@ -193,8 +386,9 @@ body {
 }
 
 .pane {
+  position: relative;
   display: none;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .workspace[data-panel="Files"] .files-pane,
@@ -203,7 +397,11 @@ body {
   display: grid;
 }
 
-.pane > h2, .open-folder > h2 {
+.pane > h2.file-title {
+  text-transform: none;
+}
+
+.open-folder > h2 {
   margin: 0;
   border-block-end: 1px solid var(--frame);
   padding: .125rem .5rem;
@@ -211,6 +409,27 @@ body {
   font: inherit;
   text-transform: uppercase;
   overflow-wrap: anywhere;
+}
+
+.pane > h2 {
+  position: absolute;
+  inset-block-start: -1.5px;
+  inset-inline: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  max-inline-size: calc(100% - 7rem);
+  margin: 0 auto;
+  padding: 0 1ch;
+  inline-size: fit-content;
+  color: var(--fg-heading);
+  background: linear-gradient(var(--desktop) 50%, var(--bg-main) 50%);
+  font: inherit;
+  line-height: 1;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: translateY(-50%);
 }
 
 .pane-body, .open-folder, .menu, dialog[open] {
@@ -248,12 +467,12 @@ body {
 .terminal form {
   display: flex;
   align-items: center;
-  gap: .375rem;
   padding-inline-start: .5rem;
   border-block-start: 1px solid var(--frame);
 }
 
 .terminal form > span {
+  margin-inline-end: .375rem;
   color: var(--fg-heading);
 }
 
@@ -327,7 +546,7 @@ body {
   position: absolute;
   inset-block-start: 48px;
   inset-inline-start: .375rem;
-  z-index: 1;
+  z-index: 3;
   display: grid;
   inline-size: min(25rem, calc(100% - .75rem));
   max-block-size: calc(100% - 54px);
@@ -341,10 +560,13 @@ body {
   margin: 0;
   padding: .375rem .5rem;
   border-block-end: 1px solid;
+  color: #ffff55;
+  background: #0000aa;
   font-size: 1rem;
 }
 
 .menu button {
+  margin: .125rem .5rem;
   text-align: start;
 }
 
@@ -362,25 +584,38 @@ body {
   max-block-size: calc(100% - 1rem);
 }
 
-.screen .bar {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
+.screen[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.screen > :not(.bar) {
-  margin: .625rem;
+.screen-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: .625rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.screen .bar, .alert .bar {
+  padding-inline: .625rem;
 }
 
 .alert {
   max-inline-size: min(30rem, calc(100% - 1rem));
-  padding: .625rem;
+}
+
+.alert > :not(.bar) {
+  margin: .625rem;
+}
+
+.alert > p {
   white-space: pre-wrap;
 }
 
-.alert h2 {
-  margin-block: 0 .5rem;
-  font-size: 1rem;
+.alert a {
+  color: var(--fg-cyan);
 }
 
 dialog::backdrop {
@@ -411,15 +646,37 @@ dialog::backdrop {
   inline-size: 100%;
 }
 
-.bio-language {
+.toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem 1.5rem;
+}
+
+.picker {
+  display: flex;
   align-items: center;
   gap: .5rem;
 }
 
-.screen .bio-language select {
-  inline-size: auto;
+.bio .entry-title {
+  color: var(--fg-bold);
+}
+
+.screen hr {
+  margin-block: .75rem;
+  border: 0;
+  border-block-start: 1px solid var(--fg-dim);
+}
+
+.tool-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: .5rem;
+  inline-size: fit-content;
+  margin-inline: auto;
 }
 
 .skills {
@@ -431,7 +688,45 @@ dialog::backdrop {
   white-space: pre-wrap;
 }
 
+.workspace.empty-workspace {
+  display: none;
+}
+
 @media (min-width: 48rem) {
+  .workspace.empty-workspace {
+    display: grid;
+  }
+
+  .page main {
+    position: relative;
+  }
+
+  .open-folder {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    margin: auto;
+    inline-size: min(25rem, calc(100% - 1rem));
+    block-size: fit-content;
+    max-block-size: calc(100% - .25rem);
+    border: 3px double var(--fg-bar);
+    box-shadow: .375rem .375rem #0009;
+    color: var(--fg-bar);
+    background: var(--bg-bar);
+  }
+
+  .open-folder > h2 {
+    border-block-end-color: var(--fg-bar);
+    color: #ffff55;
+    background: #0000aa;
+  }
+
+  .open-folder button {
+    border-block-end-color: var(--fg-bar);
+    color: var(--fg-bar);
+    background: var(--bg-bar);
+  }
+
   .workspace {
     grid-template: "files editor" minmax(0, 3fr)
                    "files terminal" minmax(0, 2fr) / minmax(12rem, 1fr) minmax(0, 3fr);

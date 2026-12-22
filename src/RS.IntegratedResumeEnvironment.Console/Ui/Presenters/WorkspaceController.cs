@@ -96,7 +96,7 @@ internal sealed class WorkspaceController
 
     private void RefreshStatus()
     {
-        string folder = _open is null ? "no folder" : _open.Entry.Name;
+        string folder = _open is null ? "(no folder)" : _open.Entry.Name;
         Window.SetStatus($"{DescribeOrigin(_origin)} | {folder}");
     }
 

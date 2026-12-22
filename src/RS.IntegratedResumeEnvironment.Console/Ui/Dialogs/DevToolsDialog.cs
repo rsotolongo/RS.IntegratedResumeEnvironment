@@ -225,6 +225,7 @@ internal sealed class DevToolsDialog(IApplication app, ISender sender, Backgroun
         if (_skillsTab)
         {
             _selection?.Clear();
+            _summary.Lines = [];
             work.Start(_ => RefreshSkillsAsync());
             return;
         }
