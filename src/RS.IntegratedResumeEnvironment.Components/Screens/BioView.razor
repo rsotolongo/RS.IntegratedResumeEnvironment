@@ -1,0 +1,69 @@
+@using RS.IntegratedResumeEnvironment.Application.Features.Bio
+@using RS.IntegratedResumeEnvironment.Application.Features.Export
+@inject ISender Sender
+@inject WorkspaceState Workspace
+@inject ExportDirectory Exports
+
+@if (_bio is not null)
+{
+    <Downloads Formats="_formats" Save="SaveAsync" />
+    <article class="bio">
+        <h3>@_bio.Title</h3>
+        <p>@_bio.Subtitle</p>
+        @foreach (BioSection section in _bio.Sections)
+        {
+            <h4>@section.Heading</h4>
+            @foreach (string line in section.Lines)
+            {
+                <p>@line</p>
+            }
+        }
+    </article>
+}
+else if (_error is not null)
+{
+    <p role="alert">@_error</p>
+}
+else
+{
+    <p role="status">Loading...</p>
+}
+
+@code {
+    private BioDocument? _bio;
+    private string? _error;
+    private List<string> _formats = [];
+    private Locale _locale;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the full bio is shown.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required bool Full { get; set; }
+
+    /// <summary>
+    /// Gets or sets the format names recorded for the application.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required IReadOnlyList<string> Formats { get; set; }
+
+    private BioKind Kind => Full ? BioKind.Full : BioKind.Short;
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        _locale = Workspace.Locale;
+        _formats = [.. Formats.Where(static format => ExportFormatNames.Parse(format) is not null)];
+        var result = await Sender.SendAsync(new GetBioQuery(_locale, Kind), CancellationToken.None);
+        (_bio, _error) = result.IsSuccess ? (result.Value.Value, null) : (default(BioDocument), result.Error.Description);
+    }
+
+    private async Task<(string? Path, string? Error)> SaveAsync(string format)
+    {
+        ExportFormat selected = ExportFormatNames.Parse(format)!.Value;
+        var result = await Sender.SendAsync(new ExportBioCommand(_locale, Kind, selected, Exports.Path), CancellationToken.None);
+        return result.IsSuccess ? (result.Value, null) : (null, result.Error.Description);
+    }
+}

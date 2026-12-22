@@ -1,0 +1,34 @@
+@implements IDisposable
+@inject WorkspaceState Workspace
+
+<section class="code" aria-label="@(Workspace.FileName ?? "Editor")">
+    @if (Workspace.FileName is null)
+    {
+        <p>Choose a file in the Files tab.</p>
+    }
+    else
+    {
+        <h2>@Workspace.FileName</h2>
+        <StyledLines Lines="Workspace.FileLines" />
+    }
+</section>
+
+@code {
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Workspace.Changed -= Refresh;
+    }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        // Without parameters the parent's render does not reach this component.
+        Workspace.Changed += Refresh;
+    }
+
+    private void Refresh(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

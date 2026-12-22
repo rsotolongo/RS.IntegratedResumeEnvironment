@@ -7,7 +7,7 @@ The screen has a menu bar, an Explorer over the source of the author's applicati
 ## Run
 
 ```bash
-dotnet run --project src/RS.IntegratedResumeEnvironment.Application
+dotnet run --project src/RS.IntegratedResumeEnvironment.Console
 ```
 
 Use a terminal of at least 80x24 with a colour palette; a smaller one shows a warning.
@@ -36,6 +36,46 @@ Business Card offers JPG, PNG and VCF. Short Bio and Full Bio offer PDF, DOCX, J
 
 The status line shows `Live` when the data came from the APIs and `Offline (local data)` when it came from the local files.
 
+## Android
+
+`src/RS.IntegratedResumeEnvironment.Android` is a MAUI Blazor Hybrid app (Android 7.0, API 24, or later) over the same application layer. It has the folder list, file tree, code viewer, terminal, the five result screens (Business Card, Short Bio, Full Bio, Portfolio Landing, DevTools), English and Spanish, and dark and light themes. Downloads open the Android share sheet. It asks only for the Internet permission.
+
+Prerequisites: the `maui-android` workload, the Android SDK (platform 36) and JDK 17 or 21.
+
+```powershell
+dotnet workload install maui-android
+```
+
+```powershell
+dotnet build src/RS.IntegratedResumeEnvironment.Android -t:InstallAndroidDependencies -f net10.0-android -p:AndroidSdkDirectory="$env:LOCALAPPDATA\Android\Sdk" -p:AcceptAndroidSDKLicenses=True
+```
+
+With a device or emulator attached, build and run:
+
+```powershell
+dotnet build src/RS.IntegratedResumeEnvironment.Android -t:Run -f net10.0-android
+```
+
+If the build picks a newer JDK or cannot find the SDK, add `-p:JavaSdkDirectory=<jdk path>` and `-p:AndroidSdkDirectory=<sdk path>`.
+
+### Signed APK
+
+Create the keystore once, outside the repository; `keytool` (in the JDK `bin` folder) asks for its password. Keep a backup: updates must be signed with the same key.
+
+```powershell
+keytool -genkeypair -v -keystore "$HOME\keys\resume.keystore" -alias resume -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Put the password in the `RESUME_KEY_PASS` environment variable of the session, then publish:
+
+```powershell
+dotnet publish src/RS.IntegratedResumeEnvironment.Android -c Release -f net10.0-android -p:AndroidPackageFormat=apk -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$HOME\keys\resume.keystore" -p:AndroidSigningKeyAlias=resume -p:AndroidSigningKeyPass=env:RESUME_KEY_PASS -p:AndroidSigningStorePass=env:RESUME_KEY_PASS
+```
+
+The APK is `bin/Release/net10.0-android/publish/com.ricardosotolongo.integratedresumeenvironment-Signed.apk` under the Android project. Install it with `adb install -r <apk>`.
+
+Trimming and AOT are off because handlers, validators and JSON types are found by reflection. The data files are copied to app storage on the first start of each version, so raise `ApplicationVersion` when they change. The Android app reads the same `appsettings.json` as the console and logs to its private storage.
+
 ## Data: live first, local files as fallback
 
 Each load tries the live API (5 second budget, one retry) and falls back to a JSON file in `data/`, which is copied beside the executable:
@@ -47,7 +87,7 @@ Each load tries the live API (5 second budget, one retry) and falls back to a JS
 | `repositoriesResponse.json`                          | `GET /v1/repositories/rsotolongo`                       |
 | `terminalCommands.json`                              | Local conversion of the web app's `terminalCommands.js` |
 
-The API origins are in `src/RS.IntegratedResumeEnvironment.Application/appsettings.json` (`Api` section) and are the production ones of the web app. `contentResponse.json` was converted from `contentResponse.js` of the web app because the content API answered HTTP 502 when the data was prepared. To refresh a file, save the endpoint's JSON over it (for example `curl -o data/profileResponse.en.json "https://linkedin-profile-aymg466r6q-uc.a.run.app/v1/profile/rsotolongo?locale=en"`).
+The API origins are in `src/RS.IntegratedResumeEnvironment.Console/appsettings.json` (`Api` section) and are the production ones of the web app. `contentResponse.json` was converted from `contentResponse.js` of the web app because the content API answered HTTP 502 when the data was prepared. To refresh a file, save the endpoint's JSON over it (for example `curl -o data/profileResponse.en.json "https://linkedin-profile-aymg466r6q-uc.a.run.app/v1/profile/rsotolongo?locale=en"`).
 
 The `sync-resume-data` skill automates regenerating these files from the web app's JS data modules (`.claude/skills/`; exposed to Codex through `.agents/skills/sync-resume-data/`): ask the agent to "sync the resume data" or run `node .claude/skills/sync-resume-data/scripts/sync.mjs`.
 
@@ -58,14 +98,20 @@ Logs are written to `logs/` beside the executable and never to the console.
 ```text
 Domain          no references: Result/Error, content tree, profile, scripts, source interfaces
 Infrastructure  -> Domain: live-then-local sources (IHttpClientFactory + standard resilience), JSON parsers
-Application     -> Domain, Infrastructure: the executable
+Application     -> Domain, Infrastructure: library shared by the front ends
                    mediator (ICommand/IQuery, handlers, logging + validation behaviors),
-                   use cases, indenters, exporters, Terminal.Gui views and dialogs, composition root
+                   use cases, indenters, exporters, text renderers and syntax highlighter
+Console         -> Application: the executable
+                   Terminal.Gui views and dialogs, composition root
+Components      -> Application, Domain: Razor class library with the touch screens
+Android         -> Components, Infrastructure: MAUI host, composition root, share sheet and links
 ```
 
 Reads go through queries (`GetApplicationsQuery`, `GetFileTextQuery`, `GetBioQuery`, `GetBusinessCardQuery`, `GetPortfolioQuery`, `GetRunCommandQuery`) and actions through commands (`ExecuteTerminalCommandCommand`, `ExportBioCommand`), dispatched by an own scoped `ISender`. Pipeline order: logging, then validation.
 
 ## Build and test
+
+Building or testing the whole solution includes the Android project, so it needs the Android prerequisites above.
 
 ```bash
 dotnet build RS.IntegratedResumeEnvironment.slnx -c Release   # warnings are errors

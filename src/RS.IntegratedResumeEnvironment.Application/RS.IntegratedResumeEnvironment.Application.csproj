@@ -1,8 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <AssemblyName>RS.IntegratedResumeEnvironment</AssemblyName>
-  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Domain\RS.IntegratedResumeEnvironment.Domain.csproj" />
     <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Infrastructure\RS.IntegratedResumeEnvironment.Infrastructure.csproj" />
@@ -10,22 +6,17 @@
   <ItemGroup>
     <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="SkiaSharp" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
     <PackageReference Include="ProQualEx.TextUtils" />
-    <PackageReference Include="Terminal.Gui" />
-    <PackageReference Include="Serilog" />
-    <PackageReference Include="Serilog.Extensions.Hosting" />
-    <PackageReference Include="Serilog.Settings.Configuration" />
-    <PackageReference Include="Serilog.Sinks.File" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\data\*.json" Link="data\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-  <ItemGroup>
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Console" />
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment" />
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Console.Tests" />
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Components" />
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Components.Tests" />
     <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Application.Tests" />
     <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.ArchitectureTests" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />

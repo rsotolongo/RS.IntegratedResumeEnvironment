@@ -1,0 +1,35 @@
+@inject WorkspaceState Workspace
+
+<ul class="tree">
+    @foreach (FolderNode child in Folder.Folders)
+    {
+        <li>
+            <button type="button" aria-expanded="@(Workspace.ExpandedFolders.Contains(child) ? "true" : "false")" @onclick="() => Toggle(child)">@child.Name/</button>
+            @if (Workspace.ExpandedFolders.Contains(child))
+            {
+                <FileTree Folder="child" />
+            }
+        </li>
+    }
+    @foreach (FileNode file in Folder.Files)
+    {
+        <li><button type="button" @onclick="() => Workspace.OpenFileAsync(file, CancellationToken.None)">@file.Name</button></li>
+    }
+</ul>
+
+@code {
+    /// <summary>
+    /// Gets or sets the folder whose content is listed.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required FolderNode Folder { get; set; }
+
+    private void Toggle(FolderNode folder)
+    {
+        if (!Workspace.ExpandedFolders.Remove(folder))
+        {
+            Workspace.ExpandedFolders.Add(folder);
+        }
+    }
+}

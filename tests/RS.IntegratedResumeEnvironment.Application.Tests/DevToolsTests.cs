@@ -1,5 +1,5 @@
 using FluentAssertions;
-using RS.IntegratedResumeEnvironment.Application.Ui.Screens;
+using RS.IntegratedResumeEnvironment.Application.Rendering;
 using RS.IntegratedResumeEnvironment.Domain.Tools;
 using Xunit;
 

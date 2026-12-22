@@ -1,0 +1,39 @@
+@using RS.IntegratedResumeEnvironment.Application.Features.Portfolio
+@using RS.IntegratedResumeEnvironment.Domain.Repositories
+@inject ISender Sender
+@inject ILinkOpener Links
+
+@if (_repositories is not null)
+{
+    <ul class="portfolio">
+        @foreach (RepositoryLink repository in _repositories)
+        {
+            <li>
+                <button type="button" @onclick="() => Links.OpenAsync(repository.Url)">
+                    <span>@repository.Name</span>
+                    <small>@repository.Url</small>
+                </button>
+            </li>
+        }
+    </ul>
+}
+else if (_error is not null)
+{
+    <p role="alert">@_error</p>
+}
+else
+{
+    <p role="status">Loading...</p>
+}
+
+@code {
+    private IReadOnlyList<RepositoryLink>? _repositories;
+    private string? _error;
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await Sender.SendAsync(new GetPortfolioQuery(), CancellationToken.None);
+        (_repositories, _error) = result.IsSuccess ? (result.Value.Value, null) : (default(IReadOnlyList<RepositoryLink>), result.Error.Description);
+    }
+}

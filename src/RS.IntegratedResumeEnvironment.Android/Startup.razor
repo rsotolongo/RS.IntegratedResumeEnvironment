@@ -1,0 +1,25 @@
+@using Microsoft.Maui.ApplicationModel
+@using Microsoft.Maui.Storage
+@using RS.IntegratedResumeEnvironment.Components
+@using RS.IntegratedResumeEnvironment.Components.Platform
+
+@if (_ready)
+{
+    <ResumeApp />
+}
+else
+{
+    <p role="status">Loading...</p>
+}
+
+@code {
+    private bool _ready;
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        string version = $"{AppInfo.Current.VersionString}+{AppInfo.Current.BuildString}";
+        await BundledData.InstallAsync(FileSystem.OpenAppPackageFileAsync, AppPaths.Data, version, CancellationToken.None);
+        _ready = true;
+    }
+}

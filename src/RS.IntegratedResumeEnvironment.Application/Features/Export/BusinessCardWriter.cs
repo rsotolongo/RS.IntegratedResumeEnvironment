@@ -1,13 +1,14 @@
 using System.Text;
 using RS.IntegratedResumeEnvironment.Application.Features.Bio;
-using RS.IntegratedResumeEnvironment.Application.Ui.Screens;
-using RS.IntegratedResumeEnvironment.Application.Ui.Styling;
+using RS.IntegratedResumeEnvironment.Application.Rendering;
 using SkiaSharp;
 
 namespace RS.IntegratedResumeEnvironment.Application.Features.Export;
 
 internal static class BusinessCardWriter
 {
+    private const int _fontSize = 20;
+
     public static byte[] Write(BusinessCard card, string format)
     {
         return format switch
@@ -25,10 +26,9 @@ internal static class BusinessCardWriter
         const int lineHeight = 28;
         List<StyledLine> lines = BusinessCardScreen.Render(card);
         using var typeface = SKTypeface.FromFamilyName("monospace");
-        using SKFont font = new(typeface, 20);
         using SKPaint paint = new() { IsAntialias = true };
         IEnumerable<string> text = lines.Select(static line => string.Concat(line.Spans.Select(static span => span.Text)));
-        float widest = text.Max(line => font.MeasureText(line));
+        float widest = text.Max(line => Width(FontRuns.Split(line, typeface)));
         int width = Convert.ToInt32(Math.Ceiling(widest)) + (2 * padding);
         using var surface = SKSurface.Create(new SKImageInfo(width, (lines.Count * lineHeight) + (2 * padding)));
         surface.Canvas.Clear(new SKColor(18, 24, 36));
@@ -45,14 +45,38 @@ internal static class BusinessCardWriter
                     { Style: SpanStyle.Dim } => new SKColor(152, 163, 183),
                     _ => SKColors.White,
                 };
-                surface.Canvas.DrawText(span.Text, x, padding + ((row + 1) * lineHeight), SKTextAlign.Left, font, paint);
-                x += font.MeasureText(span.Text);
+                x = Draw(surface.Canvas, FontRuns.Split(span.Text, typeface), new SKPoint(x, padding + ((row + 1) * lineHeight)), paint);
             }
         }
 
         using SKImage image = surface.Snapshot();
         using SKData data = image.Encode(format, 95) ?? throw new InvalidOperationException("Image encoding failed.");
         return data.ToArray();
+    }
+
+    private static float Width(List<FontRun> runs)
+    {
+        float width = 0;
+        foreach (FontRun run in runs)
+        {
+            using SKFont font = new(run.Typeface, _fontSize);
+            width += font.MeasureText(run.Text);
+        }
+
+        return width;
+    }
+
+    private static float Draw(SKCanvas canvas, List<FontRun> runs, SKPoint origin, SKPaint paint)
+    {
+        float x = origin.X;
+        foreach (FontRun run in runs)
+        {
+            using SKFont font = new(run.Typeface, _fontSize);
+            canvas.DrawText(run.Text, x, origin.Y, SKTextAlign.Left, font, paint);
+            x += font.MeasureText(run.Text);
+        }
+
+        return x;
     }
 
     private static string VCard(BusinessCard card)

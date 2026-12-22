@@ -1,0 +1,61 @@
+@using Microsoft.Extensions.Logging
+@inject IFileSharer Sharer
+@inject ILogger<Downloads> Logger
+
+<div class="downloads" role="group" aria-label="Downloads">
+    @foreach (string format in Formats)
+    {
+        <button type="button" disabled="@_busy" @onclick="() => DownloadAsync(format)">@format.ToUpperInvariant()</button>
+    }
+</div>
+@if (_error is not null)
+{
+    <ModalDialog Title="Download" Message="@_error" OnClose="() => _error = null" />
+}
+
+@code {
+    private bool _busy;
+    private string? _error;
+
+    /// <summary>
+    /// Gets or sets the format names offered.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required IReadOnlyList<string> Formats { get; set; }
+
+    /// <summary>
+    /// Gets or sets what writes the file of a format and returns its path or why it failed.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required Func<string, Task<(string? Path, string? Error)>> Save { get; set; }
+
+    private async Task DownloadAsync(string format)
+    {
+        _busy = true;
+
+        // Rendering a PDF or an image takes long enough to freeze the screen.
+        (string? path, _error) = await Task.Run(() => Save(format));
+        if (path is not null)
+        {
+            await ShareAsync(path);
+        }
+
+        _busy = false;
+    }
+
+    private async Task ShareAsync(string path)
+    {
+        try
+        {
+            await Sharer.ShareAsync(path, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // The platform does not document what the share sheet throws.
+            Logger.LogError(exception, "Sharing a download failed");
+            _error = "The file could not be shared.";
+        }
+    }
+}

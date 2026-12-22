@@ -1,0 +1,59 @@
+@implements IDisposable
+@inject IJSRuntime Script
+@inject BackNavigation Navigation
+
+<dialog class="alert" @ref="_dialog" role="alertdialog" aria-label="@Title" @oncancel="OnClose">
+    <p>@Message</p>
+    <button type="button" @onclick="OnClose">OK</button>
+</dialog>
+
+@code {
+    private ElementReference _dialog;
+
+    /// <summary>
+    /// Gets or sets the accessible name of the dialog.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Title { get; set; }
+
+    /// <summary>
+    /// Gets or sets the text shown.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required string Message { get; set; }
+
+    /// <summary>
+    /// Gets or sets what closes the dialog.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required EventCallback OnClose { get; set; }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Navigation.Remove(Close);
+    }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        Navigation.Push(Close);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Script.InvokeVoidAsync("resume.showModal", _dialog);
+        }
+    }
+
+    private void Close()
+    {
+        _ = InvokeAsync(OnClose.InvokeAsync);
+    }
+}

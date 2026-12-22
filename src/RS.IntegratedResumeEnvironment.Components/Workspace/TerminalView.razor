@@ -1,0 +1,69 @@
+@implements IDisposable
+@inject WorkspaceState Workspace
+@inject TerminalState Terminal
+@inject IJSRuntime Script
+
+<section class="terminal" aria-label="Terminal">
+    <div role="log" aria-label="Output" @ref="_log">
+        <StyledLines Lines="Terminal.Lines" />
+    </div>
+    @if (Workspace.OpenApplication is { } application)
+    {
+        <div class="commands">
+            @foreach (string input in application.Script.Commands.Select(static command => command.Input).Append("help").Append("clear"))
+            {
+                <button type="button" @onclick="() => SubmitAsync(input)">@input</button>
+            }
+        </div>
+        <form @onsubmit="SubmitTypedAsync">
+            <input type="text" aria-label="Command" autocapitalize="off" autocomplete="off" spellcheck="false" @bind="_typed" />
+        </form>
+    }
+</section>
+
+@code {
+    private string _typed = string.Empty;
+    private ElementReference _log;
+    private int _scrolledLines;
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Terminal.Changed -= Refresh;
+    }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        Terminal.Changed += Refresh;
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || Terminal.Lines.Count != _scrolledLines)
+        {
+            _scrolledLines = Terminal.Lines.Count;
+            await Script.InvokeVoidAsync("resume.scrollToEnd", _log);
+        }
+    }
+
+    private Task SubmitAsync(string input)
+    {
+        return Workspace.OpenApplication is { } application
+            ? Terminal.SubmitAsync(application.Script, input, CancellationToken.None)
+            : Task.CompletedTask;
+    }
+
+    private Task SubmitTypedAsync()
+    {
+        string input = _typed;
+        _typed = string.Empty;
+        return string.IsNullOrWhiteSpace(input) ? Task.CompletedTask : SubmitAsync(input);
+    }
+
+    private void Refresh(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

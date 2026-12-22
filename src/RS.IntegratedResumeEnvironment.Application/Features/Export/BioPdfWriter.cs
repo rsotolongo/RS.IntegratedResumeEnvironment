@@ -1,5 +1,5 @@
 using RS.IntegratedResumeEnvironment.Application.Features.Bio;
-using RS.IntegratedResumeEnvironment.Application.Ui.Screens;
+using RS.IntegratedResumeEnvironment.Application.Rendering;
 using SkiaSharp;
 
 namespace RS.IntegratedResumeEnvironment.Application.Features.Export;

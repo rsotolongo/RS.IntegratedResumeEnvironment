@@ -51,6 +51,17 @@ public sealed class LayerRulesTests
     }
 
     /// <summary>
+    /// The application library is shared by front ends, so it knows no UI toolkit.
+    /// </summary>
+    [Fact]
+    public void ApplicationDoesNotDependOnTerminalGui()
+    {
+        TestResult result = Types.InAssembly(ApplicationAssembly).ShouldNot().HaveDependencyOn("Terminal.Gui").GetResult();
+
+        result.IsSuccessful.Should().BeTrue(string.Join(", ", result.FailingTypeNames ?? []));
+    }
+
+    /// <summary>
     /// Request handlers are sealed.
     /// </summary>
     [Fact]

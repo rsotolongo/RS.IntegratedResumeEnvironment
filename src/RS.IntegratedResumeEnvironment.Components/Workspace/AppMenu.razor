@@ -1,0 +1,116 @@
+@implements IDisposable
+@inject WorkspaceState Workspace
+@inject TerminalState Terminal
+@inject BackNavigation Navigation
+@inject ILinkOpener Links
+
+<button type="button" class="menu-toggle" aria-expanded="@(_open ? "true" : "false")" @onclick="Toggle">Menu</button>
+@if (_open)
+{
+    <nav class="menu" aria-label="Menu">
+        @if (Workspace.Applications.Count > 0)
+        {
+            <h2>Open Folder</h2>
+            @foreach (var application in Workspace.Applications)
+            {
+                <button type="button" @onclick="() => Choose(() => Workspace.Open(application))">@application.Script.Name</button>
+            }
+        }
+        <button type="button" @onclick="() => Choose(Workspace.Close)">Close Folder</button>
+        <h2>Language</h2>
+        <button type="button" aria-pressed="@Pressed(Workspace.Locale is Locale.En)" @onclick="() => Choose(() => Workspace.SetLocale(Locale.En))">English</button>
+        <button type="button" aria-pressed="@Pressed(Workspace.Locale is Locale.Es)" @onclick="() => Choose(() => Workspace.SetLocale(Locale.Es))">Spanish</button>
+        <h2>View</h2>
+        <button type="button" aria-pressed="@Pressed(Workspace.Dark)" @onclick="() => Choose(() => Workspace.SetDark(true))">Dark theme</button>
+        <button type="button" aria-pressed="@Pressed(!Workspace.Dark)" @onclick="() => Choose(() => Workspace.SetDark(false))">Light theme</button>
+        <h2>Help</h2>
+        <button type="button" @onclick="() => Choose(() => _about = true)">About</button>
+        @foreach ((string name, Uri url) in Sites)
+        {
+            <button type="button" @onclick="() => OpenAsync(url)">@name</button>
+        }
+    </nav>
+}
+@if (_about)
+{
+    <ModalDialog Title="About" Message="RS Integrated Resume Environment. A Turbo Vision style port of the interactive resume." OnClose="() => _about = false" />
+}
+
+@code {
+    private static readonly (string Name, Uri Url)[] Sites =
+    [
+        ("Blog", Site("blog.ricardosotolongo.com", string.Empty)),
+        ("GitHub", Site("github.com", "rsotolongo")),
+        ("LinkedIn", Site("linkedin.com", "in/rsotolongo")),
+    ];
+
+    private bool _open;
+    private bool _about;
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Navigation.Remove(Hide);
+        Workspace.Changed -= Refresh;
+        Terminal.ResultRequested -= HideForResult;
+    }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        Workspace.Changed += Refresh;
+        Terminal.ResultRequested += HideForResult;
+    }
+
+    private static Uri Site(string host, string path)
+    {
+        return new UriBuilder(Uri.UriSchemeHttps, host) { Path = path, Port = -1 }.Uri;
+    }
+
+    private static string Pressed(bool pressed)
+    {
+        return pressed ? "true" : "false";
+    }
+
+    private void Refresh(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // The menu is painted above the result screen but belongs to the inert page behind it.
+    private void HideForResult(object? sender, ResultRequestedEventArgs args)
+    {
+        Hide();
+    }
+
+    private void Toggle()
+    {
+        if (_open)
+        {
+            Hide();
+            return;
+        }
+
+        _open = true;
+        Navigation.Push(Hide);
+    }
+
+    private void Hide()
+    {
+        Navigation.Remove(Hide);
+        _open = false;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Choose(Action action)
+    {
+        Hide();
+        action();
+    }
+
+    private Task OpenAsync(Uri url)
+    {
+        Hide();
+        return Links.OpenAsync(url);
+    }
+}

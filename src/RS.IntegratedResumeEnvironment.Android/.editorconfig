@@ -1,0 +1,7 @@
+# The depth of these classes comes from the framework base classes.
+[{MainActivity,MainApplication,MainPage}.cs]
+dotnet_diagnostic.CA1501.severity = none
+
+# CreateMauiApp is synchronous and the settings asset is local.
+[MauiProgram.cs]
+dotnet_diagnostic.MA0045.severity = none

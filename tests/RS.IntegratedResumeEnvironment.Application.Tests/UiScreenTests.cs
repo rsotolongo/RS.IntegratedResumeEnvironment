@@ -1,7 +1,7 @@
 using FluentAssertions;
 using RS.IntegratedResumeEnvironment.Application.Features.Bio;
-using RS.IntegratedResumeEnvironment.Application.Ui.Screens;
-using RS.IntegratedResumeEnvironment.Application.Ui.Styling;
+using RS.IntegratedResumeEnvironment.Application.Rendering;
+using RS.IntegratedResumeEnvironment.Domain.Terminal;
 using Xunit;
 
 namespace RS.IntegratedResumeEnvironment.Application.Tests;
@@ -86,5 +86,22 @@ public sealed class UiScreenTests
     public void HighlighterLeavesPlainTextAlone()
     {
         SyntaxHighlighter.Highlight("if (x) return", "text").Spans.Should().ContainSingle();
+    }
+
+    /// <summary>
+    /// Terminal output backgrounds are mapped to UI-neutral styles.
+    /// </summary>
+    /// <param name="background">The recorded background name.</param>
+    /// <param name="expected">The neutral style.</param>
+    [Theory]
+    [InlineData("cyan", "Cyan")]
+    [InlineData("green", "Green")]
+    [InlineData("blue", "Blue")]
+    [InlineData("pink", null)]
+    public void MapBackgroundReturnsNeutralStyle(string background, string? expected)
+    {
+        OutputLine line = new([new OutputSpan("x", Color: null, background, Bold: false, Dim: false)]);
+
+        OutputLineMapper.Map(line).Spans[0].Background?.ToString().Should().Be(expected);
     }
 }

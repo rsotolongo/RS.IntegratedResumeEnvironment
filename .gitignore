@@ -9,3 +9,5 @@ docs/superpowers/
 logs/
 obj/
 *.user
+*.apk
+*.keystore

@@ -1,0 +1,114 @@
+@implements IDisposable
+@inject WorkspaceState Workspace
+@inject TerminalState Terminal
+@inject BackNavigation Navigation
+
+<div class="resume @(Workspace.Dark ? "theme-dark" : "theme-light")">
+    @if (_result is not null)
+    {
+        <ResultScreen Script="_result" OnClose="CloseResult" />
+    }
+    <div class="page" inert="@(_result is not null)">
+        <header class="bar">
+            <AppMenu />
+            <h1>@(Workspace.OpenApplication?.Script.Name ?? "Integrated Resume Environment")</h1>
+            @if (Workspace.OpenApplication is { } open)
+            {
+                <button type="button" class="run" @onclick="() => RunAsync(open.Script)">Run</button>
+            }
+        </header>
+        <main>
+            @if (Workspace.OpenApplication is null)
+            {
+                <OpenFolder />
+            }
+            else
+            {
+                @switch (Workspace.Tab)
+                {
+                    case WorkspaceTab.Files:
+                        <FileTree @key="Workspace.OpenApplication.Entry.Root" Folder="Workspace.OpenApplication.Entry.Root" />
+                        break;
+                    case WorkspaceTab.Editor:
+                        <CodeView />
+                        break;
+                    case WorkspaceTab.Terminal:
+                        <TerminalView />
+                        break;
+                }
+            }
+        </main>
+        @if (Workspace.OpenApplication is not null)
+        {
+            <nav class="tabs" role="tablist" aria-label="Panels">
+                @foreach (WorkspaceTab tab in Enum.GetValues<WorkspaceTab>())
+                {
+                    <button type="button" role="tab" aria-selected="@(Workspace.Tab == tab ? "true" : "false")" @onclick="() => Workspace.Select(tab)">@tab</button>
+                }
+            </nav>
+        }
+        <footer class="status" role="status">@Status</footer>
+    </div>
+    @if (Workspace.Error is { } error)
+    {
+        <ModalDialog Title="Data unavailable" Message="@error" OnClose="Workspace.DismissError" />
+    }
+</div>
+
+@code {
+    private readonly CancellationTokenSource _cancellation = new();
+    private ApplicationScript? _result;
+
+    private string Status => $"{Origin} | {(Workspace.Locale is Locale.Es ? "ES" : "EN")} | {Workspace.OpenApplication?.Entry.Name ?? "no folder"}";
+
+    private string Origin => Workspace.Origin switch
+    {
+        DataOrigin.Live => "Live",
+        DataOrigin.Local => "Offline (local data)",
+        _ => Workspace.Error is null ? "Loading..." : "No data",
+    };
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Workspace.Changed -= Refresh;
+        Terminal.ResultRequested -= ShowResult;
+        Navigation.Remove(CloseResult);
+        _cancellation.Cancel();
+        _cancellation.Dispose();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        Workspace.Changed += Refresh;
+        Terminal.ResultRequested += ShowResult;
+        await Workspace.LoadAsync(_cancellation.Token);
+    }
+
+    private Task RunAsync(ApplicationScript script)
+    {
+        Workspace.Select(WorkspaceTab.Terminal);
+        return Terminal.RunAsync(script, _cancellation.Token);
+    }
+
+    private void ShowResult(object? sender, ResultRequestedEventArgs args)
+    {
+        Navigation.Remove(CloseResult);
+        Navigation.Push(CloseResult);
+        _result = args.Script;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void CloseResult()
+    {
+        Navigation.Remove(CloseResult);
+        _result = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void Refresh(object? sender, EventArgs args)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

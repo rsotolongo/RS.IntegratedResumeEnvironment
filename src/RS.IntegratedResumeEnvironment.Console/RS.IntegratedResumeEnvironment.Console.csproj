@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RS.IntegratedResumeEnvironment</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Domain\RS.IntegratedResumeEnvironment.Domain.csproj" />
+    <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Infrastructure\RS.IntegratedResumeEnvironment.Infrastructure.csproj" />
+    <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Application\RS.IntegratedResumeEnvironment.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="Terminal.Gui" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\data\*.json" Link="data\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Console.Tests" />
+  </ItemGroup>
+</Project>

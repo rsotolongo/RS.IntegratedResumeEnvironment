@@ -1,0 +1,373 @@
+.theme-dark {
+  --focus: #ffff55;
+  --focus-control: #000000;
+  --bg-main: #0000aa;
+  --fg-main: #aaaaaa;
+  --fg-keyword: #ffffff;
+  --fg-comment: #55ffff;
+  --fg-stringliteral: #55ffff;
+  --fg-number: #55ff55;
+  --fg-typename: #ffffff;
+  --fg-heading: #ffff55;
+  --fg-bold: #ffffff;
+  --fg-dim: #aaaaaa;
+  --fg-cyan: #55ffff;
+  --fg-red: #ff9999;
+  --fg-green: #55ff55;
+  --fg-blue: #aaaaff;
+  --fg-magenta: #ff77ff;
+  --fg-yellow: #ffff55;
+  --fg-black: #cccccc;
+  --fg-bar: #000000;
+  --bg-bar: #aaaaaa;
+  --fg-button: #000000;
+  --bg-button: #00aaaa;
+  --fg-back-cyan: #000000;
+  --bg-back-cyan: #00aaaa;
+  --fg-back-green: #000000;
+  --bg-back-green: #00aa00;
+  --fg-back-blue: #ffffff;
+  --bg-back-blue: #0000aa;
+  color: var(--fg-main);
+  background: var(--bg-main);
+}
+
+.theme-light {
+  --focus: #0000aa;
+  --focus-control: #0000aa;
+  --bg-main: #ffffff;
+  --fg-main: #000000;
+  --fg-keyword: #0000aa;
+  --fg-comment: #555555;
+  --fg-stringliteral: #006666;
+  --fg-number: #006600;
+  --fg-typename: #000000;
+  --fg-heading: #0000aa;
+  --fg-bold: #000000;
+  --fg-dim: #555555;
+  --fg-cyan: #006666;
+  --fg-red: #aa0000;
+  --fg-green: #006600;
+  --fg-blue: #0000aa;
+  --fg-magenta: #880088;
+  --fg-yellow: #7a5200;
+  --fg-black: #000000;
+  --fg-bar: #000000;
+  --bg-bar: #d0d0d0;
+  --fg-button: #000000;
+  --bg-button: #e0e0e0;
+  --fg-back-cyan: #000000;
+  --bg-back-cyan: #00aaaa;
+  --fg-back-green: #000000;
+  --bg-back-green: #00aa00;
+  --fg-back-blue: #ffffff;
+  --bg-back-blue: #0000aa;
+  color: var(--fg-main);
+  background: var(--bg-main);
+}
+
+.resume {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.resume main {
+  flex: 1;
+  overflow: auto;
+}
+
+.lines {
+  overflow-x: auto;
+  margin: 0;
+}
+
+.tabs {
+  display: flex;
+}
+
+.tabs button {
+  flex: 1;
+}
+
+.resume button {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.tree,
+.open-folder ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: var(--bg-main);
+  z-index: 1;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.card {
+  overflow-x: auto;
+}
+
+.portfolio {
+  list-style: none;
+  padding: 0;
+}
+
+.portfolio button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.skills,
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.resume label,
+.resume textarea,
+.resume select {
+  display: block;
+  width: 100%;
+}
+
+.tool-result {
+  white-space: pre-wrap;
+}
+
+.span-keyword {
+  color: var(--fg-keyword);
+}
+
+.span-comment {
+  color: var(--fg-comment);
+}
+
+.span-stringliteral {
+  color: var(--fg-stringliteral);
+}
+
+.span-number {
+  color: var(--fg-number);
+}
+
+.span-typename {
+  color: var(--fg-typename);
+}
+
+.span-heading {
+  color: var(--fg-heading);
+}
+
+.span-bold {
+  font-weight: bold;
+  color: var(--fg-bold);
+}
+
+.span-dim {
+  color: var(--fg-dim);
+}
+
+.span-cyan {
+  color: var(--fg-cyan);
+}
+
+.span-red {
+  color: var(--fg-red);
+}
+
+.span-green {
+  color: var(--fg-green);
+}
+
+.span-blue {
+  color: var(--fg-blue);
+}
+
+.span-magenta {
+  color: var(--fg-magenta);
+}
+
+.span-yellow {
+  color: var(--fg-yellow);
+}
+
+.span-black {
+  color: var(--fg-black);
+}
+
+.back-cyan {
+  color: var(--fg-back-cyan);
+  background: var(--bg-back-cyan);
+}
+
+.back-green {
+  color: var(--fg-back-green);
+  background: var(--bg-back-green);
+}
+
+.back-blue {
+  color: var(--fg-back-blue);
+  background: var(--bg-back-blue);
+}
+
+body {
+  margin: 0;
+  font-family: monospace;
+}
+
+.bar,
+.tabs,
+.status {
+  color: var(--fg-bar);
+  background: var(--bg-bar);
+}
+
+.bar h1,
+.bar h2 {
+  flex: 1;
+  font-size: 1.1rem;
+}
+
+.status {
+  padding: 0.25rem 0.5rem;
+}
+
+.resume button,
+.resume select,
+.resume input,
+.resume textarea {
+  font: inherit;
+  min-height: 48px;
+  color: var(--fg-button);
+  background: var(--bg-button);
+  border: 1px solid currentColor;
+}
+
+.resume :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.tabs [aria-selected="true"],
+.menu [aria-pressed="true"] {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.menu {
+  position: fixed;
+  inset: 4rem 0 0 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background: var(--bg-main);
+  z-index: 2;
+}
+
+.terminal input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.alert {
+  max-width: 90vw;
+  color: var(--fg-bar);
+  background: var(--bg-bar);
+  white-space: pre-wrap;
+}
+
+.open-folder ul {
+  list-style: none;
+  padding: 0 0.5rem;
+}
+
+.open-folder button {
+  width: 100%;
+  text-align: left;
+}
+
+.page {
+  display: contents;
+}
+
+.screen > :not(.bar),
+.screen .bar h2 {
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+.menu {
+  color: var(--fg-main);
+}
+
+.portfolio span,
+.portfolio small {
+  display: block;
+}
+
+.skills {
+  max-height: 35vh;
+  overflow: auto;
+}
+
+.resume select,
+.resume textarea {
+  box-sizing: border-box;
+}
+
+.screen label {
+  width: auto;
+}
+
+.resume button {
+  overflow-wrap: anywhere;
+}
+
+.resume button:focus-visible,
+.resume select:focus-visible,
+.resume input:focus-visible,
+.resume textarea:focus-visible,
+.resume .bar :focus-visible {
+  outline-color: var(--focus-control);
+}
+
+.terminal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.terminal [role="log"] {
+  flex: 1;
+  min-height: 30%;
+  overflow: auto;
+}
+
+.terminal .lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal .commands {
+  max-height: 35%;
+  overflow: auto;
+}

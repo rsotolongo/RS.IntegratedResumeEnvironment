@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="bunit" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\src\RS.IntegratedResumeEnvironment.Components\wwwroot\app.css" Link="app.css" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\profileResponse.en.json" Link="data\profileResponse.en.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\RS.IntegratedResumeEnvironment.Components\RS.IntegratedResumeEnvironment.Components.csproj" />
+    <ProjectReference Include="..\..\src\RS.IntegratedResumeEnvironment.Application\RS.IntegratedResumeEnvironment.Application.csproj" />
+    <ProjectReference Include="..\..\src\RS.IntegratedResumeEnvironment.Domain\RS.IntegratedResumeEnvironment.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,63 @@
+<section class="screen" aria-labelledby="screen-title">
+    <header class="bar">
+        <h2 id="screen-title" tabindex="-1" @ref="_heading">@Title</h2>
+        <button type="button" @onclick="OnClose">Close</button>
+    </header>
+    @switch (Script.Application)
+    {
+        case "BusinessCard":
+            <BusinessCardView Formats="Script.DownloadFormats" />
+            break;
+        case "ShortBio":
+            <BioView Full="false" Formats="Script.DownloadFormats" />
+            break;
+        case "FullBio":
+            <BioView Full="true" Formats="Script.DownloadFormats" />
+            break;
+        case "PortfolioLanding":
+            <PortfolioView />
+            break;
+        case "DevTools":
+            <DevToolsView />
+            break;
+        default:
+            <p>This tool is not available yet.</p>
+            break;
+    }
+</section>
+
+@code {
+    private ElementReference _heading;
+
+    /// <summary>
+    /// Gets or sets the application whose result is shown.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public required ApplicationScript Script { get; set; }
+
+    /// <summary>
+    /// Gets or sets what closes the screen.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _heading.FocusAsync();
+        }
+    }
+
+    private string Title => Script.Application switch
+    {
+        "BusinessCard" => "Business Card",
+        "ShortBio" => "Short Bio",
+        "FullBio" => "Full Bio",
+        "PortfolioLanding" => "Portfolio Landing",
+        "DevTools" => "Tools",
+        _ => Script.Application,
+    };
+}
