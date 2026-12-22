@@ -10,6 +10,7 @@
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\RS.IntegratedResumeEnvironment.Domain\RS.IntegratedResumeEnvironment.Domain.csproj" />

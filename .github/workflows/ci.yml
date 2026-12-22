@@ -41,12 +41,14 @@ jobs:
             dotnet format whitespace "$project" --verify-no-changes
           done
 
+      # Every project runs even when one fails, so that a single run shows all the failures.
       - name: Build and test
         run: |
-          set -euo pipefail
+          status=0
           for project in tests/*/*.csproj; do
-            dotnet test "$project" -c Release
+            dotnet test "$project" -c Release || status=1
           done
+          exit "$status"
 
   console:
     runs-on: ubuntu-latest
