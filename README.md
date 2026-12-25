@@ -72,7 +72,7 @@ Put the password in the `RESUME_KEY_PASS` environment variable of the session, t
 dotnet publish src/RS.IntegratedResumeEnvironment.Android -c Release -f net10.0-android -p:AndroidPackageFormat=apk -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$HOME\keys\resume.keystore" -p:AndroidSigningKeyAlias=resume -p:AndroidSigningKeyPass=env:RESUME_KEY_PASS -p:AndroidSigningStorePass=env:RESUME_KEY_PASS
 ```
 
-The APK is `bin/Release/net10.0-android/publish/com.ricardosotolongo.integratedresumeenvironment-Signed.apk` under the Android project. Install it with `adb install -r <apk>`.
+The APK is `bin/Release/net10.0-android/publish/Ricardo_Sotolongo_IRE.apk` under the Android project. Install it with `adb install -r <apk>`. Under the icon the app is `RS IRE`; Settings and the install screen show `Ricardo Sotolongo: Integrated Resume Environment (IRE)`.
 
 Trimming and AOT are off because handlers, validators and JSON types are found by reflection. The data files are copied to app storage on the first start of each version, so raise `ApplicationVersion` when they change. The Android app reads the same `appsettings.json` as the console and logs to its private storage.
 

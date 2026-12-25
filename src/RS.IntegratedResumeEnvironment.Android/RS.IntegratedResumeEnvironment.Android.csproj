@@ -6,7 +6,7 @@
     <SingleProject>true</SingleProject>
     <EnableDefaultCssItems>false</EnableDefaultCssItems>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
-    <ApplicationTitle>Resume IRE</ApplicationTitle>
+    <ApplicationTitle>Ricardo Sotolongo: Integrated Resume Environment (IRE)</ApplicationTitle>
     <ApplicationId>com.ricardosotolongo.integratedresumeenvironment</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
@@ -31,4 +31,8 @@
     <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
+  <Target Name="NamePublishedApk" AfterTargets="Publish" Condition="Exists('$(PublishDir)$(ApplicationId)-Signed.apk')">
+    <Move SourceFiles="$(PublishDir)$(ApplicationId)-Signed.apk" DestinationFiles="$(PublishDir)Ricardo_Sotolongo_IRE.apk" />
+    <Delete Files="$(PublishDir)$(ApplicationId).apk" />
+  </Target>
 </Project>
