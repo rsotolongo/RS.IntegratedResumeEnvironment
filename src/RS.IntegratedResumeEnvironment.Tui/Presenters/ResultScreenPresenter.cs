@@ -13,7 +13,7 @@ using Terminal.Gui.App;
 
 namespace RS.IntegratedResumeEnvironment.Tui.Presenters;
 
-internal sealed class ResultScreenPresenter(IApplication app, ISender sender, BackgroundWork work, string downloadsDirectory)
+internal sealed class ResultScreenPresenter(IApplication app, ISender sender, BackgroundWork work, string downloadsDirectory, Func<string, string?> exported)
 {
     private const int _bioWidth = 90;
 
@@ -110,6 +110,17 @@ internal sealed class ResultScreenPresenter(IApplication app, ISender sender, Ba
         await dialog.ShowAsync(ct).ConfigureAwait(false);
     }
 
+    private void Announce(Result<string, Error> result)
+    {
+        string? message = result.IsSuccess ? exported(result.Value) : result.Error.Description;
+        if (message is null)
+        {
+            return;
+        }
+
+        DialogFactory.ShowMessage(app, "Download", message);
+    }
+
     private Task OnUiAsync(Action action, CancellationToken ct)
     {
         return app.InvokeAsync(action, ct);
@@ -129,7 +140,6 @@ internal sealed class ResultScreenPresenter(IApplication app, ISender sender, Ba
     private async Task ExportAsync(Func<CancellationToken, Task<Result<string, Error>>> save, CancellationToken ct)
     {
         Result<string, Error> result = await Task.Run(() => save(ct), ct).ConfigureAwait(false);
-        string message = result.IsSuccess ? $"Saved to {result.Value}" : result.Error.Description;
-        await OnUiAsync(() => DialogFactory.ShowMessage(app, "Download", message), ct).ConfigureAwait(false);
+        await OnUiAsync(() => Announce(result), ct).ConfigureAwait(false);
     }
 }

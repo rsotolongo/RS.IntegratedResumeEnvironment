@@ -14,19 +14,21 @@ internal sealed class DosCursor
 
     private readonly IApplication _app;
     private readonly List<Overlay> _overlays = [];
+    private readonly bool _showPointer;
     private Point? _pointer;
     private Point? _caret;
     private bool _blinkOn = true;
 
-    private DosCursor(IApplication app)
+    private DosCursor(IApplication app, bool showPointer)
     {
         _app = app;
+        _showPointer = showPointer;
     }
 
-    public static void Install(IApplication app)
+    public static void Install(IApplication app, bool showPointer = true)
     {
         ArgumentNullException.ThrowIfNull(app);
-        DosCursor cursor = new(app);
+        DosCursor cursor = new(app, showPointer);
         app.LayoutAndDrawComplete += (_, _) => cursor.OnDrawn();
         app.Iteration += (_, _) => cursor.HideTerminalCursor();
         _ = app.AddTimeout(TimeSpan.FromMilliseconds(_pollMilliseconds), cursor.OnTick);
@@ -140,7 +142,7 @@ internal sealed class DosCursor
 
     private void PaintPointer(IDriver driver)
     {
-        if (_pointer is not { } pointer)
+        if (!_showPointer || _pointer is not { } pointer)
         {
             return;
         }

@@ -79,6 +79,13 @@ internal sealed class ScrollTextView : View, IScrollSource
         PublishScroll();
     }
 
+    // The whole line shown on a row, including what is scrolled out of view.
+    public string LineAt(int row)
+    {
+        int index = _top + row;
+        return index >= 0 && index < _lines.Count ? PlainText(index) : string.Empty;
+    }
+
     protected override bool OnDrawingContent(DrawContext? context)
     {
         int width = Viewport.Width;

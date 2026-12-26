@@ -25,13 +25,13 @@ internal sealed class WorkspaceController
     private DataOrigin? _origin;
     private int _fileRequest;
 
-    public WorkspaceController(IApplication app, ISender sender, BackgroundWork work, string downloadsDirectory)
+    public WorkspaceController(IApplication app, ISender sender, BackgroundWork work, string downloadsDirectory, Func<string, string?> exported)
     {
         _app = app;
         _sender = sender;
         _work = work;
         Window = new MainWindow(new MainWindowActions(OpenFolder, CloseFolder, Exit, Run, FocusTerminal, DarkTheme, LightTheme, About, Links));
-        _screens = new ResultScreenPresenter(app, sender, work, downloadsDirectory);
+        _screens = new ResultScreenPresenter(app, sender, work, downloadsDirectory, exported);
         Window.Explorer.FileSelected += OnFileSelected;
         Window.Terminal.CommandEntered += OnCommandEntered;
     }

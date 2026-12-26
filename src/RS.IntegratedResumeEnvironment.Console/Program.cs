@@ -34,7 +34,7 @@ string? configuredDownloads = builder.Configuration["Downloads:Directory"];
 string downloadsDirectory = string.IsNullOrWhiteSpace(configuredDownloads)
     ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
     : Path.GetFullPath(configuredDownloads);
-WorkspaceController controller = new(app, scope.ServiceProvider.GetRequiredService<ISender>(), work, downloadsDirectory);
+WorkspaceController controller = new(app, scope.ServiceProvider.GetRequiredService<ISender>(), work, downloadsDirectory, static path => $"Saved to {path}");
 controller.Start();
 await app.RunAsync(controller.Window, CancellationToken.None).ConfigureAwait(false);
 controller.Window.Dispose();
