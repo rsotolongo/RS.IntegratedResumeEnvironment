@@ -14,7 +14,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Console" />
     <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment" />
-    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Console.Tests" />
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Tui" />
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Tui.Tests" />
     <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Components" />
     <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Components.Tests" />
     <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Application.Tests" />

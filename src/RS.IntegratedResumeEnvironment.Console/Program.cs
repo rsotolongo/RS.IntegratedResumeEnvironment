@@ -4,11 +4,11 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RS.IntegratedResumeEnvironment.Application;
 using RS.IntegratedResumeEnvironment.Application.Abstractions.Messaging;
-using RS.IntegratedResumeEnvironment.Console.Ui;
-using RS.IntegratedResumeEnvironment.Console.Ui.Presenters;
-using RS.IntegratedResumeEnvironment.Console.Ui.Styling;
-using RS.IntegratedResumeEnvironment.Console.Ui.Views;
 using RS.IntegratedResumeEnvironment.Infrastructure;
+using RS.IntegratedResumeEnvironment.Tui;
+using RS.IntegratedResumeEnvironment.Tui.Presenters;
+using RS.IntegratedResumeEnvironment.Tui.Styling;
+using RS.IntegratedResumeEnvironment.Tui.Views;
 using Serilog;
 using Terminal.Gui.App;
 

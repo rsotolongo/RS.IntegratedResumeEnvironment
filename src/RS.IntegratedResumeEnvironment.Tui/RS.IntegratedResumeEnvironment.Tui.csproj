@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Domain\RS.IntegratedResumeEnvironment.Domain.csproj" />
+    <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Application\RS.IntegratedResumeEnvironment.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Terminal.Gui" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment" />
+    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Tui.Tests" />
+  </ItemGroup>
+</Project>

@@ -6,6 +6,7 @@
     <Project Path="src/RS.IntegratedResumeEnvironment.Android/RS.IntegratedResumeEnvironment.Android.csproj" />
     <Project Path="src/RS.IntegratedResumeEnvironment.Components/RS.IntegratedResumeEnvironment.Components.csproj" />
     <Project Path="src/RS.IntegratedResumeEnvironment.Console/RS.IntegratedResumeEnvironment.Console.csproj" />
+    <Project Path="src/RS.IntegratedResumeEnvironment.Tui/RS.IntegratedResumeEnvironment.Tui.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RS.IntegratedResumeEnvironment.Domain.Tests/RS.IntegratedResumeEnvironment.Domain.Tests.csproj" />
@@ -13,6 +14,6 @@
     <Project Path="tests/RS.IntegratedResumeEnvironment.Application.Tests/RS.IntegratedResumeEnvironment.Application.Tests.csproj" />
     <Project Path="tests/RS.IntegratedResumeEnvironment.ArchitectureTests/RS.IntegratedResumeEnvironment.ArchitectureTests.csproj" />
     <Project Path="tests/RS.IntegratedResumeEnvironment.Components.Tests/RS.IntegratedResumeEnvironment.Components.Tests.csproj" />
-    <Project Path="tests/RS.IntegratedResumeEnvironment.Console.Tests/RS.IntegratedResumeEnvironment.Console.Tests.csproj" />
+    <Project Path="tests/RS.IntegratedResumeEnvironment.Tui.Tests/RS.IntegratedResumeEnvironment.Tui.Tests.csproj" />
   </Folder>
 </Solution>

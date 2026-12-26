@@ -7,6 +7,7 @@
     <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Domain\RS.IntegratedResumeEnvironment.Domain.csproj" />
     <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Infrastructure\RS.IntegratedResumeEnvironment.Infrastructure.csproj" />
     <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Application\RS.IntegratedResumeEnvironment.Application.csproj" />
+    <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Tui\RS.IntegratedResumeEnvironment.Tui.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
@@ -20,8 +21,5 @@
   <ItemGroup>
     <None Include="..\..\data\*.json" Link="data\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-  <ItemGroup>
-    <InternalsVisibleTo Include="RS.IntegratedResumeEnvironment.Console.Tests" />
   </ItemGroup>
 </Project>
