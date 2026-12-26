@@ -78,6 +78,16 @@ internal sealed class BorlandDialog : Dialog
         }
     }
 
+    protected override void OnSubViewLayout(LayoutEventArgs args)
+    {
+        if (_buttons.Count > 0)
+        {
+            LayoutButtons();
+        }
+
+        base.OnSubViewLayout(args);
+    }
+
     protected override bool OnKeyDown(Key key)
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -114,16 +124,27 @@ internal sealed class BorlandDialog : Dialog
         driver.AddStr(string.IsNullOrWhiteSpace(grapheme) ? " " : grapheme);
     }
 
+    private static int LabelWidth(Button button)
+    {
+        return button.Text.Replace("_", string.Empty, StringComparison.Ordinal).Length;
+    }
+
+    // Buttons share one width while they fit; on a narrow screen each takes only what its label needs.
     private void LayoutButtons()
     {
-        int width = Math.Max(_minButtonWidth, _buttons.Max(static b => b.Text.Replace("_", string.Empty, StringComparison.Ordinal).Length) + 4);
-        for (int index = 0; index < _buttons.Count; index++)
+        int shared = Math.Max(_minButtonWidth, _buttons.Max(LabelWidth) + 4);
+        int room = Viewport.Width - _shadowWidth - 2;
+        bool fits = room <= 0 || (_buttons.Count * (shared + _buttonGap)) - _buttonGap + 1 <= room;
+        int x = 0;
+        foreach (Button button in _buttons)
         {
-            _buttons[index].Width = width;
-            _buttons[index].X = index * (width + _buttonGap);
+            int width = fits ? shared : LabelWidth(button) + 2;
+            button.Width = width;
+            button.X = x;
+            x += width + (fits ? _buttonGap : 1);
         }
 
-        ButtonRow.Width = ((_buttons.Count - 1) * (width + _buttonGap)) + width + 1;
+        ButtonRow.Width = x - (fits ? _buttonGap : 1) + 1;
     }
 
     private bool MoveFocus(int step)

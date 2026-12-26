@@ -38,7 +38,18 @@ The status line shows `Live` when the data came from the APIs and `Offline (loca
 
 ## Android
 
-`src/RS.IntegratedResumeEnvironment.Android` is a MAUI Blazor Hybrid app (Android 7.0, API 24, or later) over the same application layer. It has the folder list, file tree, code viewer, terminal, the five result screens (Business Card, Short Bio, Full Bio, Portfolio Landing, DevTools), and dark and light themes. Short Bio and Full Bio offer English and Spanish in their result dialogs, with the Language and Download dropdowns on one row (Business Card has only Download). Choosing a format opens the Android share sheet. On tablets the empty panes stay visible behind the Open Folder dialog. It asks only for the Internet permission. The Borland-style interface uses the bundled Departure Mono font, with all three panes visible on tablets and a panel switcher on narrow screens.
+`src/RS.IntegratedResumeEnvironment.Android` (Android 7.0, API 24, or later) runs the console's own screens: the same menu bar, panels, status line, dialogs, DevTools and themes, from the same code. It draws the character grid on a native view with the bundled Departure Mono font, locked to landscape, with at least 80x24 cells.
+
+| Touch | Result |
+|---|---|
+| Tap, double tap | Mouse click, double click |
+| Drag | Scroll |
+| Long press, then drag | Select text; lifting the finger copies it |
+| Side keys | Menu, Kbd, Esc, Tab, arrows, Enter, Run |
+| Tap in the Terminal panel or on a text field | Opens the on-screen keyboard; the picture moves up so the field stays visible |
+| Back | Closes the open menu or dialog; otherwise leaves the app |
+
+With a hardware keyboard the console's keys work and the on-screen keyboard only opens from `Kbd`. Downloads open the Android share sheet, and tapping a URL inside a dialog opens the browser. It asks only for the Internet permission.
 
 Prerequisites: the `maui-android` workload, the Android SDK (platform 36) and JDK 17 or 21.
 
@@ -76,6 +87,10 @@ The APK is `bin/Release/net10.0-android/publish/Ricardo_Sotolongo_IRE.apk` under
 
 Trimming and AOT are off because handlers, validators and JSON types are found by reflection. The data files are copied to app storage on the first start of each version, so raise `ApplicationVersion` when they change. The Android app reads the same `appsettings.json` as the console and logs to its private storage.
 
+## Colours
+
+Text reaches 4.5:1 and control symbols 3:1 in both themes (WCAG 2.2, 1.4.3 and 1.4.11), so a few VGA colours are replaced by lighter or darker ones. A terminal without true colour shows the nearest of its 16 colours, where those figures do not hold.
+
 ## Data: live first, local files as fallback
 
 Each load tries the live API (5 second budget, one retry) and falls back to a JSON file in `data/`, which is copied beside the executable:
@@ -98,14 +113,15 @@ Logs are written to `logs/` beside the executable and never to the console.
 ```text
 Domain          no references: Result/Error, content tree, profile, scripts, source interfaces
 Infrastructure  -> Domain: live-then-local sources (IHttpClientFactory + standard resilience), JSON parsers
-Application     -> Domain, Infrastructure: library shared by the front ends
-                   mediator (ICommand/IQuery, handlers, logging + validation behaviors),
-                   use cases, indenters, exporters, text renderers and syntax highlighter
-Console         -> Application: the executable
-                   Terminal.Gui views and dialogs, composition root
-Components      -> Application, Domain: Razor class library with the touch screens
-Android         -> Components, Infrastructure: MAUI host, composition root, share sheet and links
+Application     -> Domain, Infrastructure: mediator (ICommand/IQuery, handlers, logging + validation
+                   behaviors), use cases, indenters, exporters, text renderers and syntax highlighter
+Tui             -> Application: the Terminal.Gui views and dialogs, shared by both front ends, and the
+                   hosted terminal that runs them for a host that draws the cells itself
+Console         -> Tui: the executable and its settings
+Android         -> Tui, Infrastructure: draws the grid, reads touches and keys, share sheet and links
 ```
+
+Terminal.Gui accepts a screen that is not a console only through a non-public constructor (`Tui/Hosting/HostedApplication.cs`). The version is pinned, and `HostedTerminalTests` fail if an upgrade removes it.
 
 Reads go through queries (`GetApplicationsQuery`, `GetFileTextQuery`, `GetBioQuery`, `GetBusinessCardQuery`, `GetPortfolioQuery`, `GetRunCommandQuery`) and actions through commands (`ExecuteTerminalCommandCommand`, `ExportBioCommand`), dispatched by an own scoped `ISender`. Pipeline order: logging, then validation.
 
@@ -141,3 +157,6 @@ Running the workflow by hand (`workflow_dispatch`) builds the same files as a `R
 - Bio downloads use the console bio document.
 - The Portfolio Landing result screen does not show the screenshots, only the repository names and URLs.
 - Local data is read only when the live call fails, so startup waits for the live attempt (up to the 5 second budget) before the Explorer list is ready.
+- Android: TalkBack reads the text of the screen, not buttons or other controls, and does not announce new terminal lines.
+- Android: landscape only, and rows are about 16 dp high, below the usual touch target size; the side keys give large buttons to move and activate.
+- Android: if a rebuilt app crashes at start with `UnsatisfiedLinkError`, delete the project's `bin` and `obj` folders and publish again.

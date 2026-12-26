@@ -1,32 +1,36 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-android</TargetFramework>
     <OutputType>Exe</OutputType>
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
-    <EnableDefaultCssItems>false</EnableDefaultCssItems>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     <ApplicationTitle>Ricardo Sotolongo: Integrated Resume Environment (IRE)</ApplicationTitle>
     <ApplicationId>com.ricardosotolongo.integratedresumeenvironment</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <!-- Handlers, validators and JSON types are found by reflection, which trimming removes. -->
     <PublishTrimmed>false</PublishTrimmed>
     <RunAOTCompilation>false</RunAOTCompilation>
   </PropertyGroup>
+  <!-- Only the MAUI packaging and essentials are used; these clash with the Android types. -->
+  <ItemGroup>
+    <Using Remove="Microsoft.Maui.Graphics" />
+    <Using Remove="Microsoft.Maui.Controls" />
+  </ItemGroup>
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0000AA" />
     <MauiSplashScreen Include="Resources\AppIcon\appiconfg.svg" Color="#0000AA" BaseSize="128,128" />
     <MauiAsset Include="..\..\data\*.json" LogicalName="data/%(Filename)%(Extension)" />
     <MauiAsset Include="..\RS.IntegratedResumeEnvironment.Console\appsettings.json" LogicalName="appsettings.json" />
+    <MauiAsset Include="Assets\Fonts\*" LogicalName="fonts/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Components\RS.IntegratedResumeEnvironment.Components.csproj" />
+    <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Tui\RS.IntegratedResumeEnvironment.Tui.csproj" />
     <ProjectReference Include="..\RS.IntegratedResumeEnvironment.Infrastructure\RS.IntegratedResumeEnvironment.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Sinks.File" />
